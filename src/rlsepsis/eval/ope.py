@@ -197,6 +197,48 @@ def _boot(args, n, n_boot, boot_seed, keys):
     return {k: (np.asarray([x[k] for x in bs], float) if bs else np.full(1, np.nan)) for k in keys}
 
 
+def _delta_replicates(boots, ref):
+    """Bootstrap replicates of every paired difference (d<k>, r<k>), for combining over seeds."""
+    out = {}
+    for k in ("WIS", "FQE", "WDR"):
+        out[f"d{k}"] = boots[k] - boots["Observed"]
+        if ref is not None:
+            out[f"r{k}"] = boots[k] - boots[f"{k}_ref"]
+    return out
+
+
+def combine_seeds(points, replicates, n_draws=20000, seed=0):
+    """
+    Seed-averaged estimate with a 95 % interval that includes BOTH patient sampling and the
+    variability between seeds (FQE re-fits, and training randomness for learned policies):
+
+      Δ̄ = mean_k Δ_k
+      patient sampling: the bootstrap replicates are paired across seeds (identical resamples),
+                        so the replicate of the seed mean is mean_k Δ_k^(b)
+      between seeds:    s² / K,  s² = sample variance of Δ_k (patients fixed, so this is pure
+                        fit / training noise); its uncertainty with K − 1 d.f. is carried by a
+                        Student-t draw
+      interval: percentiles of  mean_k Δ_k^(b) + sqrt(s²/K) · t_{K−1}
+
+    points (K,), replicates (K, B). Returns dict(mean, lo, hi, p_better, sd_boot, sd_between, K).
+    """
+    points = np.asarray(points, float)
+    reps = np.asarray(replicates, float)
+    K = len(points)
+    boot_mean = np.nanmean(reps, axis=0)
+    boot_mean = boot_mean[np.isfinite(boot_mean)]
+    rng = np.random.default_rng(seed)
+    draws = rng.choice(boot_mean, n_draws) if len(boot_mean) else np.full(n_draws, np.nan)
+    s2 = float(np.var(points, ddof=1)) if K > 1 else 0.0
+    if K > 1:
+        draws = draws + np.sqrt(s2 / K) * rng.standard_t(K - 1, n_draws)
+    lo, hi = np.nanpercentile(draws, [2.5, 97.5])
+    return {"mean": float(points.mean()), "lo": float(lo), "hi": float(hi),
+            "p_better": float(np.nanmean(draws > 0)),
+            "sd_boot": float(np.std(boot_mean, ddof=1)) if len(boot_mean) > 1 else float("nan"),
+            "sd_between": float(np.sqrt(s2)), "K": K}
+
+
 def evaluate(S_fqe, d, pi_e, pi_b, gamma, device, fqe_steps, n_boot=500, seed=0, boot_seed=0,
              ref=None):
     """
@@ -217,7 +259,8 @@ def evaluate(S_fqe, d, pi_e, pi_b, gamma, device, fqe_steps, n_boot=500, seed=0,
     boots = _boot(args, len(G), n_boot, boot_seed, list(point))
     point.update({"ESS": wis(rho_full, G)[1], "N": int(len(G))})
     point.update(_paired(point, boots, ref))
-    aux = {"rho": rho, "Q": Q, "V": V, "G": G, "V0": V0}
+    aux = {"rho": rho, "Q": Q, "V": V, "G": G, "V0": V0,
+           "replicates": _delta_replicates(boots, ref)}
     return point, aux
 
 
@@ -238,5 +281,7 @@ def subset_estimates(aux, d, mask, gamma, ref=None, n_boot=0, boot_seed=0):
     args = (aux["G"][idx], rho, rho_full, r, q_sa, v, aux["V0"][idx], gamma, sref)
     out = _estimates(np.arange(len(idx)), *args)
     if n_boot:
-        out.update(_paired(out, _boot(args, len(idx), n_boot, boot_seed, list(out)), sref))
+        boots = _boot(args, len(idx), n_boot, boot_seed, list(out))
+        out.update(_paired(out, boots, sref))
+        out["_replicates"] = _delta_replicates(boots, sref)     # stripped before JSON
     return {"n": int(len(idx)), **out}
