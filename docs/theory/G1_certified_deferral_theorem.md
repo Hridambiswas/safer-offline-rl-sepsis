@@ -159,6 +159,26 @@ $(1-\delta)$ lower bound of $\mathbb E[\min(\hat w (1+\eta)^{-K}, c)]$ on half B
 clinician model mis-states the probabilities of the doses this candidate favours; the candidate is then
 not deployed. Adding this requirement can only remove certifications, so validity is preserved.
 
+**Remark 4 (deferral also localises the assumption).** The proof of Theorem 2 uses A2(η) only at the
+decisions the candidate changes, and only for doses it can choose. It therefore holds under the weaker
+$$\text{A2}_{\text{loc}}(\eta;\pi):\quad \pi_b(a\mid s) \le (1+\eta)\,\hat\pi_b(a\mid s)\quad \text{for } s \in C(\pi),\ a \in \mathcal A_{\text{safe}}(s).$$
+A policy that defers needs the clinician model to be accurate only where it acts.
+
+**Remark 5 (the guard's power depends on the truncation level).** Under A2(η),
+$\mathbb E[\min(\hat w(1+\eta)^{-K}, c)] \le 1$ for *every* $c$, so the guard can be computed at any $c$.
+Truncation at a small $c$ hides inflated weights, and the test loses power; the guard should be computed at
+the largest truncation level, whatever $c$ the bound uses. (In the cross-fitted application, Amendment 2's
+guard at $c = 50$ fired in 10 / 10 pairs, while Amendment 3 could select $c = 3$–$10$, where the same
+inflation passes.)
+
+**Corollary 6 (inverting the guard; a deployment rule).** For a fixed candidate and $c$ chosen on half
+$\mathcal A$, the half-$\mathcal B$ guard is a level-δ test of A2(η) at every η, so over a grid
+$\eta_L = \min\{\eta : \text{guard}(\eta) \le 1\}$ is a $(1-\delta)$ lower confidence bound on the clinician
+model's per-decision error, up to the grid resolution. (Proof: let $\eta_g$ be the smallest grid value at
+which A2 holds; the guard exceeds 1 there with probability ≤ δ, and otherwise $\eta_L \le \eta_g$ by
+definition. No monotonicity in η is needed.) A certificate whose robustness value satisfies $\eta^\star \le \eta_L$ rests on
+an assumption the data reject and should not be deployed.
+
 ## 5. Corollaries and remarks
 
 - **Never an uncertified change.** If no candidate is certified the method returns the clinicians'
@@ -197,6 +217,12 @@ global and deferral-style); 200 independent datasets of 3,000 trajectories, δ =
 - Attempt 2 (Theorem 2 with η0 = 0.05, A2 guard, real deferral): 0 of 5 seeds certified; certified upper
   bounds on any mortality increase +0.37 to +1.04 pp; the deployed policy is the clinicians'
   (non-inferior on MIMIC-IV test and eICU by the pre-registered margin).
+- Amendment 2 (cross-fitted, ≈ 6,074 certification stays, η = 0.02): 0 of 10 pairs certified; selection
+  chose the non-deferring candidate in every pair and the guard blocked it in 10 / 10.
+- Amendment 3 (post hoc; guard during selection): 18 certificates across η, but inverting the
+  pre-registered guard gives η_L = 0.070–0.080 (95 % lower bound on the clinician model's error) and every
+  certificate has η* ≤ 0.055 — none survives Corollary 6. One deferring certificate survives the local
+  check of Remark 4 (1 of 10 pairs, as chance alone would produce at δ = 0.05).
 
 ## References
 - S. Kakade, J. Langford. Approximately optimal approximate reinforcement learning. ICML 2002.
