@@ -21,10 +21,16 @@ paper's target.
   n_min.
 - Proofs are written out in full before any claim appears in the paper.
 
-## Status
-- Step 1 (decision 0011) **done**: CIs now include FQE re-fit and training variability (run 3).
-  Final method: MIMIC-IV test -0.70 [-1.55, +0.17], eICU -0.72 [-1.66, +0.22] pp — same direction, not significant.
-- G4: frontier evaluated with honest CIs. The data support moving only a few percent of the clinicians'
-  dosing probability; no frontier point is claimable (test-set, 7 values). Open: a validation
-  selection rule that can reach the τ 2–3 band, and a pre-specified primary analysis.
-- G1–G3: not started. Next: G1 (theorem for D) and G2 (proofs for B and C).
+## Status (2026-10-05, evening)
+
+| Goal | Status | Done |
+|---|---|---|
+| Step 1 — honest CIs (decision 0011) | seed-combined CIs; coverage test; run 3 | 100 % |
+| G1 — theorem for D | Theorem 1 + proof; Theorem 2 (η-robust) + Corollary 3 (robustness value) + A2 guard; validity tests; pipeline step s12 | ~90 % |
+| G2 — proofs for B and C | Proposition 2, Corollary B2 (average vs worst-case caution), Proposition 3; numerical check on 300 MDPs | ~95 % |
+| G3 — simulator (method validation) | simulator built and calibrated; experiment s13 crash-tested; full run stopped by the PC's low-memory guard — to rerun with fewer parallel workers | ~50 % |
+| G4 — certified range | pre-registered plan + Amendment 1; endpoints P1–P3 complete: 0/5 certified, non-inferior on MIMIC-IV test and eICU | ~90 % |
+
+Overall progress toward TNNLS level (same weights as the 36 % estimate): about **75 %**
+(pipeline 27 + G4 9 + G1 18 + G2 14 + G3 5 + writing 2). Remaining: the simulator run (G3), s10/s11/s09
+report refresh, cross-fitted certification for power, and the manuscript.
