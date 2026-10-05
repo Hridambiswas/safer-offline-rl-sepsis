@@ -17,7 +17,25 @@ selection). Methods: entries `frontier_tau*` in
 [`pipeline/s07_train_policies.py`](../../pipeline/s07_train_policies.py); report section and figure in
 [`pipeline/s09_report.py`](../../pipeline/s09_report.py).
 
-## Run 2 result
+## Run 3 result (seed-combined CIs — current)
+
+| τ | MIMIC-IV test Δ WDR [95 % CI] | eICU Δ WDR [95 % CI] | ESS (test / eICU) |
+|---|---|---|---|
+| 30 | -0.29 [-0.52, -0.05] | -0.16 [-0.49, +0.16] | 1,023 / 4,238 |
+| 10 | -0.35 [-0.95, +0.24] | -0.44 [-1.09, +0.21] | 1,031 / 3,730 |
+| 5 | -0.42 [-0.96, +0.15] | -0.69 [-1.40, +0.02] | 1,031 / 2,748 |
+| 3 | -0.67 [-1.48, +0.15] | -1.48 [-3.45, +0.51] | 892 / 1,562 |
+| 2 | -0.82 [-1.40, -0.26] | -5.02 [-15.37, +6.96] | 560 / 738 |
+| 1 | -0.55 [-3.50, +1.85] | -8.65 [-24.40, +11.83] | 45 / 39 |
+| 0.3 | +0.67 [-9.22, +11.68] | -17.97 [-49.40, +22.88] | 3.5 † / 2.6 † |
+
+With the spread between seeds included, the large eICU effects at τ ≤ 2 dissolve (between-seed sd
+8–14 pp): they came from one or two seeds. On MIMIC-IV test only τ = 2 excludes 0
+(-0.82 [-1.40, -0.26]), one of seven τ values looked at on the test set — hypothesis-generating,
+not a result. The robust finding is the shape: the evidence supports moving only a few percent of the
+clinicians' dosing probability.
+
+## Run 2 result (CIs without re-fit noise — superseded)
 
 | τ | moved from clinicians (TV) | MIMIC-IV test Δ WDR [95 % CI] | ESS | eICU Δ WDR [95 % CI] | ESS |
 |---|---|---|---|---|---|
