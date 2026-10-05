@@ -107,3 +107,28 @@ gain in 1 of 10 datasets at ≥ 5,000 stays, so η = 0.01 is reported as sensiti
 **Fixed before running:** fold seed 2027, half seed 2028, the 216-candidate grid, η = 0.02, δ = 0.05,
 truncation grid, non-inferiority margin +1.0 pp. pipeline/s14_crossfit.py and this amendment are committed
 to the repository before s14 is executed (see the git history).
+
+## Amendment 3 — guard applied during selection (registered 2026-10-05, post hoc, before running it)
+
+**Status: secondary, post hoc.** Registered after the fold-1 results of Amendment 2 were seen and before
+any Amendment 3 computation. Amendment 2 remains the confirmatory analysis and is reported in full,
+whatever Amendment 3 shows.
+
+**What happened in Amendment 2 (fold 1, seeds 0–4).** Selection on half A chose, for every seed, a
+candidate without deferral (τ = 1, n_min = 0, margin = 0, ≈ 11.4 changed decisions per stay) whose
+half-A lower bound was the largest because its weights exploit the clinician model's error. On half B the
+A2 guard fired at every η (lower bounds of E[min(ŵ (1+η)^−K, c)] of 1.6–1.8 at η = 0.02), so nothing was
+certified and the clinicians' policy was deployed — the guard worked, but selection never considered a
+candidate the guard would accept.
+
+**Change.** Theorems 1–2 hold for any selection rule on half A. Selection now excludes every (candidate,
+truncation c) whose half-A guard exceeds 1 and maximises the half-A lower bound among the rest; if none is
+eligible, the clinicians' policy is deployed. Everything else is identical to Amendment 2: folds and fold
+models (reused from s14, not retrained), the 216 candidates, halves (seed 2028), δ = 0.05, η = 0.02
+primary (0.01, 0.05 sensitivity), betting bound, truncation grid, the one-time evaluation of the deployed
+policy on MIMIC-IV test and eICU, and the non-inferiority margin. Code: `pipeline/s15_crossfit_guarded.py`.
+
+**Endpoints.** G1: number of the 10 (fold, seed) pairs certified at η = 0.02, their bounds and robustness
+values; G2 / G3: the deployed policies on MIMIC-IV test / eICU, as C2 / C3. Interpretation: any
+certificate is valid by Theorem 2 (given A1, A2(η), A3); because this amendment was registered after
+seeing Amendment 2's selection behaviour, it is reported as a secondary analysis.
