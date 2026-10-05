@@ -68,8 +68,11 @@ def main():
               "external validation. Values are off-policy estimates of the undiscounted outcome, "
               "converted to **estimated mortality**. **Δ** is the paired difference to the "
               "clinicians' policy π̂_b evaluated with the **same estimator** on identical bootstrap "
-              "resamples, which cancels the bias the estimators share (negative = fewer deaths); "
-              "95 % CIs, mean over seeds. The difference to the observed mortality is in "
+              "resamples, which cancels the bias the estimators share (negative = fewer deaths). "
+              "Point estimates are means over 5 seeds; the 95 % CIs combine patient resampling with "
+              "the spread between seeds (FQE re-fits and training randomness; Student-t, K − 1 d.f.), "
+              "so they include the estimators' re-fit noise. The difference to the observed "
+              "mortality is in "
               "`evaluation/summary_<split>.csv` (dMort_*).", "",
               f"† ESS < {min_ess}: WIS and WDR rest on very few patients and are unreliable; read the "
               "FQE column for these methods (model-based, no importance weights).", ""]
@@ -344,7 +347,8 @@ def main():
             "Δ mortality % WDR [95% CI]": sg.apply(lambda r: pct_ci(r, "rMort_WDR"), axis=1),
             "Δ mortality % FQE [95% CI]": sg.apply(lambda r: pct_ci(r, "rMort_FQE"), axis=1)})
         report += [f"## Subgroups — {SPLITS[split]} (Ours, final)", "",
-                   "95 % CIs resample patients within the subgroup (mean over seeds). Subgroups "
+                   "95 % CIs resample patients within the subgroup and include the spread between "
+                   "seeds. Subgroups "
                    "were not pre-specified as hypotheses: treat a single subgroup whose CI excludes "
                    "0 as hypothesis-generating (≈ 20 subgroups → about one by chance).", "",
                    stab.to_markdown(index=False), ""]
