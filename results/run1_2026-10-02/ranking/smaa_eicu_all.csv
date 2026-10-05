@@ -1,0 +1,9 @@
+label,rank1_acceptability,mean_rank
++ dead-end filter (blueprint full),0.3427,2.7823
+Clinicians (observed),0.4928,2.7924
+Ours (final): + certified deferral D,0.054,3.1202
+SPIBB-DQN (Laroche 2019),0.064,4.1034
+CQL α=0.1 (Kaushik 2022; spec),0.0258,4.8665
+Dueling DDQN (Raghu 2017),0.018,5.5081
+Behaviour cloning,0.0022,6.0513
+AI Clinician (Komorowski 2018),0.0005,6.7758
