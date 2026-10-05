@@ -37,5 +37,78 @@ points of attainable improvement.
 6. Certificate on fresh certification sets of 1,500 / 5,000 / 20,000 stays: validity (a certified policy
    must not be truly worse, rate ≤ δ = 0.05) and power (how often an improvement is certified).
 
-## Results
-*(filled in from `results/<dataset>/simulator/summary.md` when the run completes)*
+## Results (10 simulated datasets, completed 2026-10-05)
+
+Full tables: [`results/simulator/summary.md`](../../results/simulator/summary.md); figures:
+[`figures/simulator/`](../../figures/simulator/) and paper Fig. 3. Δ = mortality difference to the
+clinicians in percentage points (pp), negative = fewer deaths; mean over the 10 datasets (SD across
+datasets in brackets). The clinicians' true mortality is 27.5 %.
+
+### R1 — the τ frontier of D is real
+
+| Policy | True Δ (pp) | WDR estimate (pp) | ESS |
+|---|---:|---:|---:|
+| D, τ = 30 | −0.41 (0.29) | −0.84 | 4,851 |
+| D, τ = 10 | −1.43 (0.29) | −2.17 | 4,783 |
+| D, τ = 5 | −2.55 (0.24) | −3.62 | 4,449 |
+| D, τ = 3 | −3.61 (0.24) | −4.90 | 3,664 |
+| D, τ = 2 | −4.51 (0.21) | −5.95 | 2,773 |
+| D, τ = 1 | −5.69 (0.21) | −7.76 | 1,488 |
+| CQL α = 0.1 | −8.24 (0.25) | −11.38 † | 6 |
+| + A + B + C | −8.20 (0.23) | −8.41 † | 4 |
+| SPIBB-DQN | −2.22 (0.26) | −2.74 † | 27 |
+| Dueling DDQN | −1.24 (8.69) | +13.52 † | 3 |
+| Behaviour cloning | +4.16 (0.86) | +4.18 † | 10 |
+
+† ESS < 30. The true benefit of D grows monotonically as τ decreases, in every dataset, and its estimates
+keep that order with thousands of effective patients. The frontier therefore does what G4 uses it for:
+it maps how much improvement is available at each distance from the clinicians. The unconstrained
+learners find larger true gains (≈ 8 pp) but cannot be evaluated reliably from the data (ESS 3–6) —
+Dueling DDQN is estimated at +13.5 pp when it is truly −1.2 pp — which is why the paper flags every
+estimate with ESS < 30 and does not rank such methods.
+
+### R2 — off-policy estimates are biased by the clinician model, so their CIs are not enough
+
+For D the WDR estimate is more favourable than the truth by 0.4–2.1 pp and its bootstrap CI covers the
+true Δ in only 0–20 % of datasets (FQE: 0–10 %). The cause is visible in the clinicians' own row: the
+true clinician policy, evaluated against the reference built from the *estimated* clinician model π̂_b,
+reads −1.24 pp instead of 0. The error is a misspecified π̂_b (assumption A2), not sampling noise, so a
+narrow CI does not protect against it. Rank agreement between truth and estimate across all 12 policies:
+Spearman ρ = 0.63 for WDR (range 0.43–0.97 over datasets) and 0.77 for FQE. This is the motivation for
+certifying with an explicit robustness parameter η (Theorem 2) instead of trusting OPE intervals.
+
+### R3 — the certificate is valid at every setting; its power is governed by η
+
+Fresh certification sets of 1,500 / 5,000 / 20,000 stays; δ = 0.05; family "deferral" = the Amendment-1
+thresholds used on the real data; family "full" also allows no / light deferral.
+
+| η | Family | Power at 1.5k / 5k / 20k stays | A2 guard fired | Mean true Δ when certified |
+|---|---|---|---|---|
+| 0 | full | 0 / 0 / 0 | 100 % | — |
+| 0.01 | full | 50 % / 80 % / 80 % | 0–20 % | −4.8 to −5.8 pp |
+| 0.01 | deferral | 0 / 0 / 40 % | 0–20 % | −0.2 pp |
+| 0.02 | full | 0 / 10 % / 10 % | 0 % | −5.6 pp |
+| 0.05 | both | 0 / 0 / 0 | 0 % | — |
+
+- **Validity (Theorems 1–2).** 27 certificates were issued across all settings; **none** deployed a
+  policy that is truly worse than the clinicians (required: ≤ δ = 5 %; the exact 95 % upper bound for
+  0 / 27 is 10.5 %).
+- **The guard works.** Without robustness (η = 0) the A2 falsification guard rejected the candidate in
+  every dataset: with an estimated clinician model the unadjusted certificate is not trustworthy, and the
+  guard detects it from the data.
+- **Magnitude.** 3 of the 27 certified bounds promised slightly more benefit than the truth (by
+  0.02–0.57 pp), all at η = 0.01, where the certificates' robustness value η* was only 0.010–0.016. This
+  is consistent with Theorem 2: the size of the bound is guaranteed only when η is at least the true
+  per-decision error of π̂_b.
+- **Power.** The pre-registered real-data protocol (attempt 2: Amendment-1 deferral, η = 0.05) never
+  certifies, even with 20,000 stays (mean bounds +0.86 / +0.27 / +0.07 pp at 1.5k / 5k / 20k), which
+  reproduces the real-data outcome (0 of 5 seeds, bounds +0.37 to +1.04 pp at 1,519 stays). With η matched
+  to the actual error of the clinician model (≈ 1–2 %), the certificate certifies large true gains. This
+  motivated Amendment 2 (cross-fitting for 4 × more certification data, η = 0.02 primary), registered
+  before it was run.
+
+### What the simulator does and does not show
+It validates the *method*: the frontier is a faithful map, OPE intervals alone are over-confident under
+behaviour-model error, and the certificate never deployed a harmful policy while retaining power when η is
+realistic. It says nothing about the size of real clinical benefit: the simulator was designed with a
+known flaw in the simulated clinicians, and its numbers are never mixed with the MIMIC-IV / eICU results.
