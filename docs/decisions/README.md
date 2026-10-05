@@ -13,4 +13,5 @@ One file per engineering or methodological decision, in order.
 | 0007 | [eICU states are poorly covered by MIMIC-IV training states](0007-eicu-distribution-shift.md) |
 | 0008 | [Primary Δ against the clinicians' policy under the same estimator](0008-same-estimator-comparison.md) |
 | 0009 | [Softening deterministic policies for OPE: rejected](0009-softening-deterministic-policies-rejected.md) |
+| 0011 | [FQE re-fit noise is as large as the effects; CIs must include it](0011-fqe-refit-noise.md) |
 | 0010 | [The τ frontier is descriptive, never used for selection](0010-tau-frontier-descriptive-only.md) |
