@@ -1,0 +1,8 @@
+{
+  "method": "bcq",
+  "label": "Discrete BCQ (Fujimoto 2019)",
+  "seed": 0,
+  "kappa": 0.0,
+  "delta": null,
+  "minutes": 3.7
+}
