@@ -107,6 +107,9 @@ METHODS = {
                       "spec": {**ENS, "alpha_mode": "bound", "dose_aware": True}},
 }
 
+# --- Contribution D with the high-confidence certificate (Theorem 1): produced by s12_certify.py
+METHODS["ours_cert"] = {"label": "Ours (certified D, Theorem 1)", "group": "Ours", "kind": "certified"}
+
 # --- deviation–benefit frontier of Contribution D (descriptive, never used for selection):
 #     the final method with κ, δ, n_min as selected on validation, at fixed temperatures τ
 for _tau in load_config()["evaluation"]["tau_frontier"]:
@@ -175,6 +178,8 @@ def main():
     keys = args.only or list(METHODS)
     for key in keys:
         m = METHODS[key]
+        if m["kind"] == "certified":                     # built by s12 from ours_ABC
+            continue
         out_dir = path(cfg, "results", ds, "policies", key)
         model_dir = path(cfg, "models", ds, "policies", key)
         stochastic_training = m["kind"] in ("q", "bcq", "iql", "spibb", "ai_clinician")
