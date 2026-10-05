@@ -1,0 +1,9 @@
+metric,value
+trajectories,21258.0
+|sum of intermediate terms| > 15 (outweighs outcome),0.006491673722833756
+survivors whose original return is negative,0.0009681791776931518
+median |sum of intermediate terms|,3.0806665420532227
+mean intermediate reward when STARTING a vasopressor,-1.8755803108215332
+mean intermediate reward when NOT starting (no vasopressor before),-0.2710587978363037
+"corr(original return, survival)",0.9804068887185463
+"corr(shaped return, survival)",0.9917626862350285
