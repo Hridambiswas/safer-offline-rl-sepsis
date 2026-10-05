@@ -252,20 +252,28 @@ def main():
     if cp_.exists():
         ce = pd.read_csv(cp_).sort_values("seed")
         ctab = pd.DataFrame({
-            "seed": ce["seed"], "τ": ce["tau"], "n_min": ce["n_min"], "κ": ce["kappa"],
+            "seed": ce["seed"], "τ": ce["tau"], "n_min": ce["n_min"].round(0),
+            "margin": ce["margin"].round(3) if "margin" in ce else np.nan, "κ": ce["kappa"],
             "δ (dead-end)": ce["delta"], "truncation c": ce["c"],
-            "certified bound: Δ mortality ≤ (pp)": ce["mortality_change_ub_pp"].round(2),
+            "changed decisions / stay": ce["mean_changed_steps_val"].round(2)
+            if "mean_changed_steps_val" in ce else np.nan,
+            f"robust bound (η = {ce['eta0'].iloc[0] if 'eta0' in ce else 0:g}): Δ mortality ≤ (pp)":
+                ce["mortality_change_ub_pp"].round(2),
+            "η = 0 bound (pp)": (-100 * ce["lb_value_eta0"] / 30).round(2)
+            if "lb_value_eta0" in ce else np.nan,
+            "A2 guard E[min(w,c)] LB": ce["weight_mean_lb"].round(3) if "weight_mean_lb" in ce else np.nan,
+            "robustness η*": ce["robustness_eta"].round(3) if "robustness_eta" in ce else np.nan,
             "certified": ce["certified"].map({True: "yes", False: "no → clinicians"}),
             **{f"deferred ({s})": ce[f"defer_rate_{s}"].round(3) for s in ("test", "eicu")
                if f"defer_rate_{s}" in ce}})
         ctab.to_csv(ptab / "table_certificates.csv", index=False)
         conf = 1 - float(ce["conf_delta"].iloc[0])
         report += ["## Contribution D — high-confidence certificate (Theorem 1)", "",
-                   f"Per seed: candidates (τ × n_min × κ × δ, {int(ce['n_candidates'].iloc[0])} in "
+                   f"Per seed: candidates (τ × n_min × margin × κ × δ, {int(ce['n_candidates'].iloc[0])} in "
                    f"total) selected on half A of the validation split ({int(ce['n_A'].iloc[0]):,} "
                    f"stays), one {conf:.0%} lower bound on the improvement over the clinicians on "
                    f"half B ({int(ce['n_B'].iloc[0]):,} stays, {ce['bound'].iloc[0]} bound). A seed is "
-                   "certified when the bound is ≥ 0 (guaranteed non-inferior); otherwise the "
+                   "certified when the robust bound (Theorem 2) is ≥ 0 and the A2 guard is not falsified; otherwise the "
                    "clinicians' policy is deployed. Pre-registered: docs/paper/analysis_plan_G4.md.", "",
                    ctab.to_markdown(index=False), ""]
         frp = res / "certification" / "frontier.csv"
