@@ -30,12 +30,27 @@ critique into a procedure that either certifies or abstains.
 been reported for HCPI-style certificates: with an estimated behaviour policy, a small per-decision bias
 compounds over a trajectory, and selecting among many candidates finds the ones that exploit it. The
 remedies are structural (deferral reduces the number of compounded decisions; Corollary~\ref{cor:robustness})
-and statistical (the robust deflation of Theorem~\ref{thm:robust} and the falsification guard).
+and statistical (the robust deflation of Theorem~\ref{thm:robust} and the falsification guard). The
+cross-fitted analyses add two lessons. First, the guard's power depends on the truncation level: when the
+truncation is chosen to suit the bound, the guard can be passed by the same inflated weights it caught at a
+larger truncation (Amendment~3), so it must be computed at the largest level. Second, the robustness value
+is only meaningful against the error the data establish: inverting the guard (Corollary~\ref{cor:invert})
+gave $\eta_L \approx 0.07$--0.08, above every certificate's $\eta^\star$, which turned 18 plausible-looking
+certificates of $-0.4$ to $-4.5$ pp into what they are, the clinician model's error. Both checks are cheap
+and belong in any certificate built on an estimated behaviour policy.
+
+\textbf{The clinician model is the bottleneck.} A per-decision error of 7\,\% is small for a 25-class
+classifier but compounds over the $\approx 11$ decisions of a stay. Deferral helps twice: it reduces the
+number of compounded decisions, and it needs the clinician model to be accurate only where the policy acts
+(Remark~\ref{rem:local}); the one certificate consistent with its own local check was for a policy that
+deferred 95\,\% of decisions. Better-calibrated, better-specified clinician models are the most direct
+route to certifiable improvement.
 
 \textbf{Limitations.} (i) No unmeasured confounding (Assumption~\ref{as:markov}) cannot be tested; the
-robustness value addresses errors in the clinician model, not confounding. (ii) The magnitude of a
-certified gain is guaranteed only if $\eta$ covers the clinician model's true error; we choose $\eta$ from
-the measured inflation on validation data, which is an estimate. (iii) The 4-h discretisation and the
+robustness value addresses errors in the clinician model, not confounding. (ii) The certificate is
+valid only if $\eta$ covers the clinician model's true error; the data can bound this error from below
+(Corollary~\ref{cor:invert}) but never from above, so a certificate that passes every check still rests
+on an untestable assumption. (iii) The 4-h discretisation and the
 $5\times5$ dose grid coarsen clinical decisions~\cite{sun2025exploring}. (iv) Both databases are from the
 United States; MIMIC-IV is a single centre. (v) Propositions~\ref{prop:alpha}--\ref{prop:dose} hold in the
 tabular policy-evaluation setting; contributions A--C did not change the estimated outcomes measurably on
@@ -49,7 +64,8 @@ Certified deferral changes the clinicians' dose only where the data support it, 
 held-out patients, and otherwise returns current practice; we proved that it is never worse than the
 clinicians with high probability, also under an imperfect clinician model, and showed in a simulator that
 the guarantee holds where off-policy intervals fail. On MIMIC-IV and eICU, sixteen learned policies were
-indistinguishable from the clinicians and no improvement could be certified; the deviation--benefit
-frontier shows that the improvement the data can support near current practice is a few tenths of a
-percentage point. Larger certification sets, better-specified clinician models and prospective data are
-the routes to certifiable improvement.
+indistinguishable from the clinicians and no improvement could be certified, neither with 1{,}519 nor
+with 6{,}074 certification stays; the deviation--benefit frontier shows that the improvement the data can
+support near current practice is a few tenths of a percentage point, and the inverted guard shows that the
+clinician model's error is what blocks certification. Better-specified clinician models, larger
+certification sets and prospective data are the routes to certifiable improvement.
