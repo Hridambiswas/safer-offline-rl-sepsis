@@ -1,0 +1,106 @@
+{
+  "fold": 1,
+  "seed": 0,
+  "certificates": {
+    "0.01": {
+      "eta": 0.01,
+      "n_eligible_pairs": 1344,
+      "n_pairs": 1512,
+      "n_A": 6073,
+      "n_B": 6074,
+      "selected": "tau=2|n_min=0|margin=0.0000|kappa=0|delta=0.8",
+      "c": 3,
+      "lb_A": 0.7200220601589535,
+      "lb_value": 0.8301959830077976,
+      "mortality_change_ub_pp": -2.7673199433593254,
+      "certified": true,
+      "a2_guard": 0.9969738532299743,
+      "robustness_eta": 0.014064522460103035,
+      "changed_per_stay": 11.377871079278835,
+      "params": [
+        2.0,
+        0.0,
+        0.0,
+        0.0,
+        0.8
+      ]
+    },
+    "0.02": {
+      "eta": 0.02,
+      "n_eligible_pairs": 1431,
+      "n_pairs": 1512,
+      "n_A": 6073,
+      "n_B": 6074,
+      "selected": "tau=1|n_min=0|margin=0.0000|kappa=0|delta=0.5",
+      "c": 5,
+      "lb_A": 0.7771874172431126,
+      "lb_value": 1.0412711514345574,
+      "mortality_change_ub_pp": -3.4709038381151913,
+      "certified": true,
+      "a2_guard": 0.9882644071194591,
+      "robustness_eta": 0.026025147177278996,
+      "changed_per_stay": 11.32715896929283,
+      "params": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.5
+      ]
+    },
+    "0.05": {
+      "eta": 0.05,
+      "n_eligible_pairs": 1488,
+      "n_pairs": 1512,
+      "n_A": 6073,
+      "n_B": 6074,
+      "selected": "tau=1|n_min=0|margin=0.0000|kappa=1|delta=0.5",
+      "c": 20,
+      "lb_A": 0.14769786896067671,
+      "lb_value": -0.24982329457998276,
+      "mortality_change_ub_pp": 0.8327443152666092,
+      "certified": false,
+      "a2_guard": 0.9967180422245292,
+      "robustness_eta": 0.04873626492917538,
+      "changed_per_stay": 11.334074257018194,
+      "params": [
+        1.0,
+        0.0,
+        0.0,
+        1.0,
+        0.5
+      ]
+    }
+  },
+  "deployed_certified": true,
+  "evaluation": {
+    "test": {
+      "rWDR": -3.2409521880810592,
+      "rFQE": -0.009943008422851562,
+      "dWDR": -3.17863649603179,
+      "ESS": 11.513945811164312,
+      "N": 6073,
+      "Observed": 6.888687633788901,
+      "defer_rate": 0.004571167361865036
+    },
+    "eicu": {
+      "rWDR": -0.3800027783634228,
+      "rFQE": 0.7877740859985352,
+      "dWDR": -0.5787300484391338,
+      "ESS": 5.512558562853627,
+      "N": 7917,
+      "Observed": 8.539219401288367,
+      "defer_rate": 0.009310629258426458
+    },
+    "eicu_all": {
+      "rWDR": 1.2716679710760879,
+      "rFQE": 0.7779035568237305,
+      "dWDR": 1.157169192783309,
+      "ESS": 5.456548939645441,
+      "N": 17489,
+      "Observed": 8.653153410715307,
+      "defer_rate": 0.005542617132280406
+    }
+  },
+  "minutes": 4.1
+}
