@@ -1,0 +1,6 @@
+{
+  "method": "ai_clinician",
+  "label": "AI Clinician (Komorowski 2018)",
+  "seed": 4,
+  "minutes": 0.32
+}
