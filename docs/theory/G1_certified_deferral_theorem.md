@@ -191,6 +191,13 @@ global and deferral-style); 200 independent datasets of 3,000 trajectories, δ =
 | Betting (Waudby-Smith & Ramdas 2024) | 25 % | **0 %** | +0.30 (≈ 1 pp mortality) |
 | Empirical Bernstein (Maurer & Pontil 2009) | 0 % | 0 % | — |
 
+## 7. Application to MIMIC-IV and eICU (pre-registered; details in [G4 results](../paper/G4_results_certified_deferral.md))
+- Attempt 1 (Theorem 1 only, little deferral): impossible certified gains — A2 violated (per-decision
+  ratio 1.02) and compounded over ~11 steps; reported as a negative result (decision 0012).
+- Attempt 2 (Theorem 2 with η0 = 0.05, A2 guard, real deferral): 0 of 5 seeds certified; certified upper
+  bounds on any mortality increase +0.37 to +1.04 pp; the deployed policy is the clinicians'
+  (non-inferior on MIMIC-IV test and eICU by the pre-registered margin).
+
 ## References
 - S. Kakade, J. Langford. Approximately optimal approximate reinforcement learning. ICML 2002.
 - P. Thomas, G. Theocharous, M. Ghavamzadeh. High confidence policy improvement. ICML 2015; and
