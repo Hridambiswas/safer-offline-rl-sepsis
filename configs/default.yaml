@@ -1,0 +1,147 @@
+# ============================================================
+# RL Sepsis Treatment — configuration
+# Every value follows the project blueprint
+# (docs/references/Safer_Offline_RL_for_Sepsis_Dosing_Blueprint.pdf);
+# section numbers refer to that document.
+# ============================================================
+
+# "full":  credentialed MIMIC-IV v3.1 + eICU-CRD v2.0 (data/raw/mimic-iv, data/raw/eicu-crd)
+# "smoke": crash test on a 5 % random subset of the SAME real data (outputs deleted, never reported)
+dataset: full
+
+paths:
+  raw: data/raw
+  interim: data/interim
+  processed: data/processed
+  models: models
+  results: results
+  figures: figures
+
+sources:
+  full: {mimic: mimic-iv, eicu: eicu-crd}
+  smoke: {mimic: mimic-iv, eicu: eicu-crd}
+
+seeds: [0, 1, 2, 3, 4]          # Sect. 4.3: 5 random seeds, report mean ± s.d.
+
+# ------------------------------------------------------------
+# Cohort and MDP (Sect. 3, 4.1)
+# ------------------------------------------------------------
+cohort:
+  min_age: 18
+  window_hours: 4               # 4-hour decision steps
+  hours_before_onset: 24        # keep t0 - 24 h ...
+  hours_after_onset: 48         # ... to t0 + 48 h  -> up to 18 steps
+  min_steps: 3                  # drop stays with fewer usable steps
+  # Sepsis-3 suspected infection: antibiotic within 72 h after a culture,
+  # or culture within 24 h after an antibiotic
+  abx_after_culture_h: 72
+  culture_after_abx_h: 24
+  sofa_increase: 2              # acute SOFA increase >= 2
+  mortality_days: 90            # outcome: 90-day mortality
+
+eicu_quality:                   # external validation uses hospitals that document dosing (Sect. 10.4)
+  min_stays: 10                 # sepsis stays per hospital
+  min_fluid_documented: 0.5     # share of the hospital's sepsis stays with any IV fluid charted
+
+split:                          # by patient (Sect. 3)
+  train: 0.70
+  val: 0.10
+  test: 0.20
+
+actions:
+  n_bins: 5                     # fluid bin f, vasopressor bin v in {0..4}
+  # bin 0 = no drug; bins 1-4 = quartiles of non-zero training doses (Sect. 4.1)
+
+reward:
+  terminal: 15.0                # ±15 survive / die
+  w_sofa: 0.5                   # original Eq. 1 and potential Φ weights (Eq. 4)
+  w_lactate: 0.2
+  w_map: 0.1
+  map_target: 65.0
+gamma: 0.99
+
+# ------------------------------------------------------------
+# Models (Sect. 9)
+# ------------------------------------------------------------
+encoder:                        # ① GRU history encoder
+  hidden: 64
+  lr: 1.0e-3
+  batch_size: 64
+  max_epochs: 100
+  patience: 10
+  eta_death: 1.0                # η1
+  eta_sofa: 0.1                 # η2
+
+qnet:                           # ② Q-ensemble
+  hidden: 256
+  layers: 3
+  ensemble: 5
+  lr: 1.0e-4
+  batch_size: 256
+  target_update: 1000           # hard update every 1,000 steps
+  train_steps: 20000
+  eval_every: 4000              # checkpoint selection on validation FQE (Sect. 9.4 step 6)
+  interaction_weight_decay: 1.0e-3
+
+cql:
+  alpha0: 0.1                   # Sect. 4.3 / Eq. 9 average caution
+  c_min: 0.25                   # Eq. 9 clip
+  c_max: 4.0
+  knn_k: 20                     # density estimator for n̂(s)
+  lambda_fluid: 0.5             # Eq. 10 dose distance
+  lambda_vaso: 1.0
+  kappa: 1.0                    # Eq. 15 uncertainty penalty
+
+behavior:                       # ③ clinician model
+  hidden: 128
+  lr: 1.0e-3
+  max_epochs: 200
+  patience: 15
+  prob_floor: 1.0e-3
+
+deadend:                        # ④ dead-end network
+  delta: 0.8                    # mask doses with Q_D(s,a) <= -delta (tuned on validation)
+  train_steps: 10000
+
+sensitivity:                    # Sect. 11 sensitivity analyses (run_pipeline.py --sensitivity)
+  alpha0: [0.01, 0.1, 1.0]
+  lambda: [0.0, 0.25, 0.5, 1.0]
+  seeds: [0, 1, 2]
+
+baselines:
+  bcq_threshold: 0.3
+  iql_expectile: 0.7
+  iql_temperature: 3.0
+  ai_clinician_clusters: 750    # Komorowski et al. 2018
+
+# ------------------------------------------------------------
+# Evaluation (Sect. 10)
+# ------------------------------------------------------------
+evaluation:
+  gamma_eval: 1.0               # OPE on the undiscounted outcome -> values convert to mortality
+  epsilon: 0.01                 # evaluation policy greedy w.p. 1 - ε
+  bootstrap: 500                # 95 % bootstrap CIs over patients
+  fqe_steps: 10000
+  fqe_select_steps: 2000        # shorter FQE used only for checkpoint selection on validation
+  kappa_grid: [0.0, 0.5, 1.0, 2.0]      # tuned on validation FQE (Sect. 9.4 step 6)
+  delta_grid: [0.5, 0.7, 0.8, 0.9]
+  tau_grid: [1.0, 3.0, 10.0]    # behaviour-anchored policy temperature (Contribution D)
+  tau_frontier: [0.3, 1.0, 2.0, 3.0, 5.0, 10.0, 30.0]   # descriptive deviation–benefit frontier of D
+                                #   (reported, never used for selection: τ is chosen on validation)
+  min_ess: 30                   # WIS/WDR flagged as unreliable below this effective sample size
+  cvar_q: 0.1
+  ood_threshold: 0.01           # π̂_b(a|s) < 0.01
+  highrisk_quantile: 0.8        # "high-risk" states for dead-end metric
+
+# TOPSIS multi-criteria ranking of all methods
+topsis:
+  criteria:                     # metric: [weight, benefit(+1)/cost(-1)]
+    WDR: [0.20, 1]              # estimated value (outcome)
+    FQE: [0.15, 1]
+    WIS: [0.05, 1]
+    ESS: [0.10, 1]              # how much evidence supports the estimate
+    CVaR: [0.15, 1]             # worst-off 10 % of patients
+    OOD_rate: [0.15, -1]
+    Extreme_dose_rate: [0.10, -1]
+    Deadend_rate: [0.10, -1]
+  smaa_samples: 10000           # rank robustness over random weightings
