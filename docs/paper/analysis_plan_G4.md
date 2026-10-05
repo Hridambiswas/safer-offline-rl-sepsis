@@ -64,3 +64,46 @@ exactly the candidates that exploit it. Attempt 1's outputs are kept and reporte
    the pessimistic advantage on training states}; τ, κ and δ_D grids unchanged (1,344 candidates).
 4. Everything else (split seed 2026, δ = 0.05, betting bound, truncation grid, endpoints P1–P3,
    non-inferiority margin +1.0 pp) is unchanged.
+
+## Amendment 2 — cross-fitted certification (registered 2026-10-05, before running it)
+
+**Why.** Attempt 2 (η0 = 0.05, Amendment-1 deferral thresholds, 1,518 certification stays) certified
+nothing. The simulator (method validation, docs/theory/G3_simulator_validation.md) showed why: with
+η = 0.05 or with the Amendment-1 thresholds the certificate has no power at any data size, whereas with η
+matched to the actual per-decision error of the clinician model (≈ 1–2 %) it certifies true gains and
+never certified a truly worse policy, and the A2 guard blocks η = 0. On MIMIC-IV validation the measured
+per-decision inflation was 1.020–1.026. Amendment 2 therefore increases the certification data and sets η
+to the measured error. It uses development data only; the test sets are evaluated once, at the end.
+
+**Design (pipeline/s14_crossfit.py).**
+1. MIMIC-IV development stays (train + validation, 24,295 stays, one per patient) split at random
+   (seed 2027) into folds 1 and 2.
+2. For fold k, everything is built from the other fold only (90 / 10 internal split for early stopping,
+   temperature scaling and checkpoint selection): GRU encoder, clinician model, coverage, dead-end network,
+   and the Q-ensemble "+ A + B + C" for seeds 0–4.
+3. Candidates on fold k: τ ∈ {1, 2, 3, 5, 10, 30} × n_min ∈ {0, q50, q90 of the other fold's n̂} ×
+   margin ∈ {0, q75, q95 of the other fold's pessimistic advantage} × κ ∈ {0, 1} × δ_D ∈ {0.5, 0.8}
+   (216 candidates).
+4. Fold k split at random (seed 2028) into half A (selection) and half B (certification, ≈ 6,000 stays).
+   Selection and certification exactly as Theorem 2 with δ = 0.05, betting bound, truncation grid
+   {1.5, 2, 3, 5, 10, 20, 50}, A2 guard.
+5. **Primary robustness η = 0.02**; sensitivity η ∈ {0.01, 0.05}; the robustness value η* is reported.
+6. Deployed policy per (fold, seed): the certified candidate at η = 0.02, otherwise the clinicians' policy.
+
+**Endpoints.**
+- **C1** — number of the 10 (fold, seed) pairs certified at η = 0.02, and their certified bounds.
+- **C2** — MIMIC-IV test: Δ mortality of the deployed policies vs the clinicians' policy (WDR, same
+  estimator, CI combining patient resampling and the spread across the 10 (fold, seed) pairs).
+  Non-inferior if the upper bound < +1.0 pp; superior if the upper bound < 0.
+- **C3** — eICU quality-filtered hospitals, same criteria; all hospitals as sensitivity.
+
+**Interpretation.** C1–C3 are the confirmatory endpoints of Amendment 2; P1–P3 of attempt 2 stand as
+reported. If no pair is certified, the deployed policy is the clinicians' and C2–C3 are Δ = 0 by
+construction. Expected power is modest: in the simulator, η = 0.02 certified a policy in 1 of 10 datasets
+at 5,000 and at 20,000 certification stays (η = 0.01: 8 of 10; η = 0.05: 0 of 10), and no setting ever
+deployed a truly worse policy (0 of 23 certificates). At η = 0.01 the certified bound overstated the true
+gain in 1 of 10 datasets at ≥ 5,000 stays, so η = 0.01 is reported as sensitivity only.
+
+**Fixed before running:** fold seed 2027, half seed 2028, the 216-candidate grid, η = 0.02, δ = 0.05,
+truncation grid, non-inferiority margin +1.0 pp. pipeline/s14_crossfit.py and this amendment are committed
+to the repository before s14 is executed (see the git history).
