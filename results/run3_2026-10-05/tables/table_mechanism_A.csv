@@ -1,0 +1,4 @@
+policy,vasopressor start when MAP < 65 (no prior vasopressor),vasopressor use overall
+Clinicians,0.08959851185862656,0.24321467344723158
+"Ensemble CQL, Eq. 1 reward",0.1901100604557433,0.22635849380035428
+"Ensemble CQL, Eq. 5 reward (A)",0.19076112230661912,0.20763099251471342
