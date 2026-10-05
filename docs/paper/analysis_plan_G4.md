@@ -42,3 +42,25 @@ The choices above — candidate grid, δ, split seed, bound, truncation grid, no
 fixed without using any test-set number beyond those already reported. The certificate itself uses
 validation data only. Theorem 1 relies on the clinician model being the behaviour policy (A2) and on no
 unmeasured confounding (A1); both are reported as limitations.
+
+## Amendment 1 (registered 2026-10-05, after attempt 1, before attempt 2)
+
+**What happened in attempt 1.** The pre-registered procedure certified all 5 seeds with bounds that are
+impossible (guaranteed mortality reductions of 46–75 percentage points against a 27 % baseline). The
+diagnosis (decision 0012): the clinician model's probability floor makes the per-decision importance
+ratio average about 1.02 instead of 1 for policies that avoid rare doses, i.e. assumption A2 is violated;
+the candidates changed almost every decision (0.3 % deferred), so the error compounded over ~11 steps
+(trajectory weights inflated by ~24 %, up to 2.4 × at τ = 0.3), and selection over 336 candidates picked
+exactly the candidates that exploit it. Attempt 1's outputs are kept and reported; they are not a result.
+
+**Changes for attempt 2 (fixed before running it):**
+1. *Robust certificate (Theorem 2).* Trajectory weights are deflated by (1 + η0)^(−K), K = number of
+   changed decisions, with η0 = 0.05 (5 % per-decision error of the clinician model, twice the measured
+   average inflation). The robustness value η* of the deployed certificate is reported.
+2. *A2 falsification guard.* A candidate is not deployed if the 95 % lower bound of E[min(ŵ, c)] on half B
+   exceeds 1.
+3. *Real deferral.* Eligibility thresholds are set from TRAINING data so that D changes few decisions:
+   n_min ∈ {50, 75, 90 % quantiles of training n̂} and an advantage margin ∈ {75, 90, 95, 99 % quantiles of
+   the pessimistic advantage on training states}; τ, κ and δ_D grids unchanged (1,344 candidates).
+4. Everything else (split seed 2026, δ = 0.05, betting bound, truncation grid, endpoints P1–P3,
+   non-inferiority margin +1.0 pp) is unchanged.
