@@ -1,0 +1,7 @@
+split,estimator,dMort_pp,lo_pp,hi_pp,P_better,replicates,non_inferior(+1pp),superior
+test,WDR,-0.0,-0.0,-0.0,0.0,10,True,False
+test,FQE,-0.0,-0.0,-0.0,0.0,10,True,False
+eicu,WDR,-0.0,-0.0,-0.0,0.0,10,True,False
+eicu,FQE,-0.0,-0.0,-0.0,0.0,10,True,False
+eicu_all,WDR,-0.0,-0.0,-0.0,0.0,10,True,False
+eicu_all,FQE,-0.0,-0.0,-0.0,0.0,10,True,False
