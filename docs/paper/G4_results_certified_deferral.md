@@ -93,3 +93,64 @@ blocked an invalid selection in 10 of 10 cases. But the pre-registered selection
 certificate a candidate that the guard would accept, so Amendment 2 says nothing about whether a
 *deferring* candidate could be certified with ≈ 6,000 stays. That question is Amendment 3 (guard applied
 during selection; post hoc, registered before it was run).
+
+## Amendment 3 — guard applied during selection (secondary, post hoc; run 2026-10-05)
+
+Plan: [Amendment 3](analysis_plan_G4.md) (registered after Amendment 2's fold-1 results, before running);
+code: `pipeline/s15_crossfit_guarded.py` (the s14 fold models, not retrained).
+
+**Certificates.** Excluding (candidate, c) pairs whose half-A guard exceeds 1 left 1,319–1,500 of 1,512
+pairs eligible — the guard rarely fires on half A at small truncation levels. 8 / 7 / 3 of the 10 pairs
+were certified at η = 0.01 / 0.02 / 0.05 (18 certificates); 2 pairs at each η were blocked by the half-B
+guard. Of the 7 certificates at η = 0.02, 6 are for candidates without deferral (τ = 1–2, n_min = 0,
+margin = 0, ≈ 11.3 changed decisions per stay, c = 5–10; bounds −1.7 to −3.6 pp) and 1 for a deferring
+candidate (fold 2 seed 2: margin 1.54, 0.53 changed decisions per stay, c = 50; bound −0.86 pp).
+
+**Held-out evaluation (once).** The 7 certified policies are not evaluable: ESS 2–328 on MIMIC-IV test
+(6 of 7 below 50) and 1–61 on eICU; WDR point estimates range from −5.2 to +26.1 pp on MIMIC-IV test.
+Combined over the 10 pairs (3 of which deployed the clinicians' policy): MIMIC-IV test WDR +3.49 pp
+[−5.60, +9.74] — **not non-inferior** by the pre-registered margin; eICU WDR −1.70 [−5.29, +4.12];
+FQE −0.52 [−1.08, +0.04] (test) and −1.36 [−2.19, −0.52] (eICU), but FQE is biased for policies that
+change most decisions (simulator: coverage ≤ 10 %).
+
+## Diagnostic — inverting the pre-registered guard (s16; run 2026-10-05)
+
+Code: `pipeline/s16_guard_diagnostic.py` (committed before running; the local check below was added after
+its first run and is post hoc). Results: `results/run5_2026-10-05_crossfit/diagnostic/`.
+
+A2(η) is one assumption about each fold's clinician model. Amendment 2's guard — its selected candidate and
+truncation, on half B, pre-registered — rejects A2(η) at level 0.05; it is non-increasing in η, so the
+smallest η it does not reject, η_L, is a **95 % lower confidence bound on the clinician model's
+per-decision error**. A certificate is trustworthy only if its robustness value η* exceeds that error.
+
+| | fold 1 | fold 2 |
+|---|---|---|
+| η_L per seed (pre-registered test, inverted) | 0.070–0.078 | 0.075–0.080 |
+| Amendment 3 certificates (all η) | 10 | 8 |
+| η* of those certificates | 0.012–0.055 | 0.016–0.051 |
+| surviving η* > η_L (global A2, as Theorem 2 is stated) | **0** | **0** |
+| surviving the local check (post hoc: η* above the candidate's own inverted guard) | 0 | 1 |
+
+- **No certificate survives Theorem 2 as stated.** Every robustness value is below the clinician-model
+  error that the pre-registered test establishes at 95 %. The certified bounds (−0.4 to −4.5 pp) are the
+  clinician model's error, not a treatment effect — which the held-out evaluation does not contradict.
+- **Why the half-A guard let them through.** The guard's power depends on the truncation level: at small c,
+  min(ŵ, c) hides the inflation of the weights. Amendment 2 chose c = 50 and the guard fired; Amendment 3
+  could pick c = 3–10, where it does not. The guard should be evaluated at the largest truncation level
+  whatever c the bound uses — it tests the same null hypothesis with the most power.
+- **The one locally consistent certificate.** Theorem 2's proof uses A2(η) only on the decisions a
+  candidate changes. For the deferring candidate of fold 2 seed 2 (95 % of decisions deferred on MIMIC-IV
+  test), its own guard rejects only η < 0.0025, below its η* = 0.047. One local survivor among 10 pairs at
+  δ = 0.05 is what chance alone produces (expected ≤ 0.5 false certificates), and its held-out evaluation
+  is uninformative (ESS 10 on MIMIC-IV test, 4 on eICU). It is not evidence of benefit.
+
+## Overall G4 conclusion (attempts 1–2, Amendments 2–3, diagnostic)
+
+1. Across every pre-registered analysis, **no improvement over the clinicians is certified**; the deployed
+   policy of the confirmatory analyses is the clinicians' policy, non-inferior by construction.
+2. The certificate cannot be fooled when it is used as designed: in Amendment 2 the guard blocked 10 / 10
+   invalid selections. Its weak point is the clinician model: on MIMIC-IV its per-decision error is at
+   least 7–8 % (95 %), which is more than any certificate built on it tolerates.
+3. Two practical rules follow and belong in the method: evaluate the guard at the largest truncation level,
+   and deploy a certificate only if its robustness value exceeds the inverted guard η_L. Better-specified
+   clinician models — the bottleneck — are the route to certifiable improvement.
