@@ -223,7 +223,25 @@ grows as the policy changes fewer decisions.
 \textbf{A falsification guard.} Under Assumption~\ref{as:known}, $\E[\min(\hat w, c)] \le 1$ for every
 candidate. A lower confidence bound above 1 (line~5) proves from the data that the clinician model
 mis-states the probabilities of the doses this candidate favours; the candidate is then not deployed.
-The guard can only remove certifications, so it preserves validity.
+The guard can only remove certifications, so it preserves validity. Under A2($\eta$) the inequality
+$\E[\min(\hat w(1+\eta)^{-K}, c)] \le 1$ holds for \emph{every} $c$, and truncation at a small $c$ hides
+inflated weights, so the guard should be computed at the largest truncation level whatever $c$ the bound
+uses.
+
+\begin{corollary}[Inverting the guard]\label{cor:invert}
+For a candidate and truncation chosen on $\mathcal{A}$, the guard on $\mathcal{B}$ is a level-$\delta$
+test of A2($\eta$); hence, over a grid of $\eta$ values, $\eta_L = \min\{\eta : \text{guard}(\eta) \le 1\}$
+is a $(1-\delta)$ lower confidence bound on the clinician model's per-decision error, up to the grid
+resolution. A certificate with
+robustness value $\eta^\star \le \eta_L$ rests on an assumption the data reject and is not deployed.
+\end{corollary}
+
+\begin{remark}[Deferral localises the assumption]\label{rem:local}
+The proof of Theorem~\ref{thm:robust} uses A2($\eta$) only at the decisions the candidate changes and for
+doses it can choose, so the theorem holds under $\pib(a\mid s) \le (1+\eta)\pihat(a\mid s)$ for
+$s \in C$, $a \in \Asafe(s)$ only. A policy that defers needs the clinician model to be accurate only
+where it acts.
+\end{remark}
 
 \begin{remark}
 Selection on $\mathcal{A}$ may use any amount of tuning without cost to validity, because $\mathcal{B}$ is
