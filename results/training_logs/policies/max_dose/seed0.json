@@ -1,0 +1,6 @@
+{
+  "method": "max_dose",
+  "label": "Always max dose",
+  "seed": 0,
+  "minutes": 0.0
+}
