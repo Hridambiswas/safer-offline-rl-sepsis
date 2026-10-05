@@ -1,0 +1,9 @@
+label,TOPSIS score,Rank (config weights),Rank (equal weights),Rank (without ESS),SMAA rank-1 acceptability,SMAA mean rank
+Clinicians (observed),0.6421779175634454,1,1,4,0.4928,2.7924
+Ours (final): + certified deferral D,0.552846846945993,2,2,2,0.054,3.1202
+SPIBB-DQN (Laroche 2019),0.4719451576187394,3,4,1,0.064,4.1034
+Behaviour cloning,0.43495846714828784,4,5,5,0.0022,6.0513
++ dead-end filter (blueprint full),0.427552174626334,5,3,3,0.3427,2.7823
+Dueling DDQN (Raghu 2017),0.37970243127613357,6,7,6,0.018,5.5081
+CQL α=0.1 (Kaushik 2022; spec),0.37726024457424767,7,6,7,0.0258,4.8665
+AI Clinician (Komorowski 2018),0.24967777916639747,8,8,8,0.0005,6.7758
