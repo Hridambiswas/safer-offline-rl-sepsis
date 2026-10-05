@@ -64,6 +64,24 @@ $\eta$ and $\eta^\star$ is well defined. For trajectories with $K_i = 0$ the def
 the number of changed decisions, the smaller the deflation at a given $\eta$, hence the larger $\eta^\star$.
 \end{proof}
 
+\begin{proof}[Proof of Corollary~\ref{cor:invert}]
+Let $\eta_0$ be the smallest $\eta$ for which A2($\eta$) holds and $\eta_g$ the smallest grid value
+$\ge \eta_0$. A2($\eta_g$) holds, so $\hat w(1+\eta_g)^{-K} \le w^\star$ and
+$\E[\min(\hat w(1+\eta_g)^{-K}, c)] \le \E[w^\star] = 1$; by validity of the lower bound,
+$\Pr(\text{guard}(\eta_g) > 1) \le \delta$. On the complementary event guard$(\eta_g) \le 1$, so
+$\eta_L \le \eta_g$ by the definition of $\eta_L$ as the first grid value at which the guard passes. No
+monotonicity in $\eta$ is needed. Hence, with probability at least $1-\delta$, the true error is at least
+$\eta_L$ minus the grid resolution, and a certificate with $\eta^\star$ below it is not covered by
+Theorem~\ref{thm:robust} at the true error.
+\end{proof}
+
+\begin{proof}[Proof of Remark~\ref{rem:local}]
+In the proof of Theorem~\ref{thm:robust}, the computed and true weights differ only through the factors
+$\pib(a_h\mid s_h)/\pihat(a_h\mid s_h)$ at changed decisions ($s_h \in C$) with $\pi_D(a_h\mid s_h) > 0$,
+i.e.\ $a_h \in \Asafe(s_h)$; at every other step both ratios are 1 or both are 0. The bound on these
+factors is all the proof uses.
+\end{proof}
+
 \textbf{Numerical check.} In a three-step MDP with a known behaviour policy and exactly computable
 values (21 candidates, truly better and truly worse; 200 datasets of 3{,}000 trajectories; $\delta = 0.05$),
 the betting certificate certified 25\,\% of datasets and never a truly worse policy; the empirical
