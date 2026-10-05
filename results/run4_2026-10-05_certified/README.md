@@ -7,5 +7,5 @@
   (all 1,344 candidates per seed: half-A selection bound, half-B bound, changed decisions).
 - `evaluation/` — seed-combined summaries including the deployed policy `ours_cert`.
 
-The report (s09) and concordance/audits (s10, s11) were not regenerated: that run was stopped by the
-PC's low-memory guard. Write-up: [docs/paper/G4_results_certified_deferral.md](../../docs/paper/G4_results_certified_deferral.md).
+`REPORT.md`, `tables/`, `ranking/`, `concordance/`, `audit/` — the full report regenerated after
+certification (includes the certificate and certified-frontier sections). Write-up: [docs/paper/G4_results_certified_deferral.md](../../docs/paper/G4_results_certified_deferral.md).
