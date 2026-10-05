@@ -1,0 +1,22 @@
+label,rank1_acceptability,mean_rank
+Clinicians (observed),0.7496,3.1238
++ A + B + C,0.0274,4.8012
++ dead-end filter (blueprint full),0.0967,5.1404
+Ours (final): + certified deferral D,0.0073,5.3391
++ A (shaped reward),0.0028,6.1578
++ A + B (density),0.0109,7.164
++ ensemble,0.0003,7.8592
+Factored CQL (Tang 2022),0.0299,8.6827
++ A + B (bound-matched),0.0034,9.0972
++ A + B (ensemble std),0.0011,9.5586
+Discrete BCQ (Fujimoto 2019),0.0065,10.4372
+Most frequent dose,0.0571,11.1846
+CQL α=0.1 (Kaushik 2022; spec),0.0004,13.8907
+Behaviour cloning,0.0,13.9148
+Discrete IQL (Kostrikov 2022),0.0002,14.193
+AI Clinician (Komorowski 2018),0.0,14.9499
++ GRU encoder,0.0,15.0367
+SPIBB-DQN (Laroche 2019),0.0001,15.393
+Random,0.0063,16.7561
+Dueling DDQN (Raghu 2017),0.0,17.6118
+Always max dose,0.0,20.7082
