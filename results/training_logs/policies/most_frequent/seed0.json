@@ -1,0 +1,6 @@
+{
+  "method": "most_frequent",
+  "label": "Most frequent dose",
+  "seed": 0,
+  "minutes": 0.0
+}
