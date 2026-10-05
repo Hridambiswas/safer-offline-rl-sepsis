@@ -33,13 +33,15 @@ ladder GRU → ensemble → A → B → C → dead-end filter → D.
 | How much improvement can the data support near current practice? | A few tenths of a pp: D at τ ≥ 2 moves ≤ 5 % of the clinicians' dose probability, estimated −0.3 to −0.8 pp, with hundreds to thousands of effective patients | paper Fig. 4 (τ frontier) |
 | Is D guaranteed not to be worse than the clinicians? | **Yes, with probability ≥ 95 %**, also with an imperfect clinician model (per-decision error ≤ η) | [Theorems 1–2](docs/theory/G1_certified_deferral_theorem.md) |
 | Can an improvement be certified on MIMIC-IV? | Not with 1,519 certification stays (pre-registered): 0 of 5 seeds; the method deploys the clinicians' policy, non-inferior on MIMIC-IV test (+0.02 [−0.31, +0.37] pp) and eICU (+0.13 [−0.19, +0.44] pp) | [G4 results](docs/paper/G4_results_certified_deferral.md), [run 4](results/run4_2026-10-05_certified/) |
-| With 4 × more data (cross-fitting, Amendment 2)? | Running; pre-registered before it started | [plan](docs/paper/analysis_plan_G4.md), [`pipeline/s14_crossfit.py`](pipeline/s14_crossfit.py) |
+| With 4 × more data (cross-fitting, Amendment 2)? | **Still no.** 0 of 10 (fold, seed) pairs certified: selection picked a non-deferring candidate whose weights exploit the clinician model's error, and the guard blocked it 10 / 10 | [run 5](results/run5_2026-10-05_crossfit/), [G4 results](docs/paper/G4_results_certified_deferral.md) |
+| And with the guard applied during selection (Amendment 3, post hoc)? | 18 certificates, but **none survives**: inverting the guard shows the clinician model errs by ≥ 7–8 % per decision (95 %), above every certificate's robustness value; the clinician model is the bottleneck | [diagnostic](results/run5_2026-10-05_crossfit/diagnostic/), paper Fig. 6 |
 | Does the method work where the truth is known? | Yes (simulator, method validation only): the τ frontier is real; off-policy CIs cover the truth in ≤ 20 % of datasets; the certificate never deployed a worse policy (0 of 27) | [G3](docs/theory/G3_simulator_validation.md), [results](results/simulator/) |
 | Are B and C proved? | Yes, in the tabular setting of CQL: B gives the same lower bound with average instead of worst-case pessimism; C concentrates it on far-from-practice doses | [G2](docs/theory/G2_proofs_B_and_C.md) |
 
 **Honest reading.** The contribution is not a policy that beats clinicians but a method that can say
 *when* it does: it changes doses only where the data support it, certifies the change on held-out
-patients, and otherwise returns current practice. On these data it returns current practice.
+patients, and otherwise returns current practice. On these data it returns current practice — and it
+can say why: the clinician model's per-decision error (≥ 7 %, 95 %) is larger than any certificate tolerates.
 
 Earlier runs, kept for the record: [run 1](results/run1_2026-10-02/REPORT.md) (first full run),
 [run 2](results/run2_2026-10-05/) (same-estimator Δ, ESS flags, τ frontier),
@@ -52,7 +54,8 @@ Earlier runs, kept for the record: [run 1](results/run1_2026-10-02/REPORT.md) (f
 2. **G2** Complete proofs for B and C — done (Propositions 2–3, numerical check on 300 MDPs).
 3. **G3** One controlled-simulator experiment, labelled method validation only — done (10 datasets).
 4. **G4** Use the τ frontier to show where certified improvement is possible — frontier and pre-registered
-   certificate done; cross-fitted certificate running.
+   certificate and cross-fitted certificates done (no certified improvement; the clinician model is the
+   bottleneck).
 
 ## Repository structure
 
@@ -60,7 +63,7 @@ Earlier runs, kept for the record: [run 1](results/run1_2026-10-02/REPORT.md) (f
 ├── configs/default.yaml           every hyperparameter (follows the blueprint)
 ├── run_pipeline.py                runs / resumes the pipeline (--check, --smoke, --from)
 ├── START_PIPELINE.bat             double-click runner (Windows)
-├── pipeline/                      s01 download … s11 audits, s12 certificate, s13 simulator, s14 cross-fit
+├── pipeline/                      s01 download … s11 audits, s12 certificate, s13 simulator, s14–s16 cross-fit
 ├── tests/                         CI coverage, certificate validity, tabular propositions
 ├── src/rlsepsis/
 │   ├── data/                      MIMIC-IV and eICU extraction, 4-h windows, preprocessing
@@ -92,6 +95,7 @@ Earlier runs, kept for the record: [run 1](results/run1_2026-10-02/REPORT.md) (f
     ├── run2_2026-10-05/           same-estimator Δ, ESS flags, τ frontier, subgroup CIs
     ├── run3_2026-10-05/           run 2 with seed-combined (honest) CIs
     ├── run4_2026-10-05_certified/ pre-registered certified deferral (attempts 1–2)
+    ├── run5_2026-10-05_crossfit/  cross-fitted certification (Amendments 2–3) and the guard inversion
     ├── simulator/                 simulator experiment (method validation only)
     └── training_logs/             per method and seed: validation curves and selected settings
 ```
