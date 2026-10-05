@@ -1,0 +1,7 @@
+{
+  "val_nll": 1.543685793876648,
+  "val_acc": 0.48080796003341675,
+  "temperature": 1.0284737348556519,
+  "deadend_auc_first_step_test": 0.5144991507348706,
+  "deadend_auc_first_step_eicu": 0.6167820111674878
+}
