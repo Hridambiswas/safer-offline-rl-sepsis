@@ -1,0 +1,40 @@
+\section{Related Work}
+\label{sec:related}
+
+\textbf{RL for sepsis treatment.} Raghu et al.~\cite{raghu2017deep} trained a dueling double DQN on
+MIMIC-III; the AI Clinician~\cite{komorowski2018artificial} used 750 clustered states and a $5\times5$
+grid of fluid and vasopressor doses, validated on eICU. Later work changed the learner (conservative
+Q-learning~\cite{kaushik2022conservative}, uncertainty-aware offline RL~\cite{liu2021offline}, factored action spaces~\cite{tang2022leveraging}, weighted
+dueling networks with clinical expertise~\cite{wu2023value}, decision
+transformers~\cite{rahman2024empowering}), the state representation (history
+encoders~\cite{killian2020empirical}, controlled-differential-equation
+autoencoders~\cite{gao2025stable}, clinical notes~\cite{lim2025moreclear}), the reward (potential
+functions~\cite{xu2026medr}) or the time step~\cite{sun2025exploring}; benchmarks have been curated on
+MIMIC-IV~\cite{huang2025mimicsepsis,perezroig2026offline}. OVISS~\cite{kalimouttou2025optimal} learned a
+vasopressin-initiation rule and validated it externally with careful causal adjustment. Our state
+encoder, action grid and baselines follow this line; our contribution is on what can be guaranteed about
+the learned policy.
+
+\textbf{Critiques and evaluation.} Gottesman et al.~\cite{gottesman2019guidelines} warned that off-policy
+estimates from observational health data are unreliable when the effective sample size is small;
+Jeter et al.~\cite{jeter2019does} showed that the AI Clinician's apparent benefit can be an artefact of
+evaluation; Luo et al.~\cite{luo2024reinforcement} found, over more than 17{,}000 experiments, that
+conclusions about RL for treatment regimes change with evaluation choices; and Ren and
+Liao~\cite{ren2026unmasking} audited learned policies counterfactually. We follow these recommendations
+(effective sample size, same-estimator comparisons, CIs across patients and seeds, external validation)
+and add a certificate whose validity does not depend on the estimate being accurate.
+
+\textbf{Safe offline policy improvement.} Conservative Q-learning~\cite{kumar2020conservative} lower-bounds
+the value of the learned policy; ensembles~\cite{an2021uncertainty} estimate epistemic uncertainty; BCQ and
+IQL~\cite{fujimoto2019benchmarking,kostrikov2022offline} constrain actions to the data. Dead-end
+discovery~\cite{fatemi2021medical,killian2023risk} identifies treatments that lead to unrecoverable
+states. SPIBB~\cite{laroche2019safe} bootstraps to the behaviour policy where counts are low, and
+high-confidence policy improvement (HCPI)~\cite{thomas2015improvement,thomas2015evaluation} deploys a
+candidate only if a lower confidence bound on its value exceeds the baseline's. Certified deferral
+combines the last two: it bootstraps to the clinician wherever the data are thin \emph{and} anchors to the
+clinicians' dose distribution where it acts, which bounds its importance weights (Lemma~\ref{lem:weights})
+and makes an HCPI-style certificate informative on clinical data. We use the betting confidence
+bound of Waudby-Smith and Ramdas~\cite{waudbysmith2024estimating}, which adapts to the low variance of a
+policy that changes few decisions, instead of the empirical Bernstein bound~\cite{maurer2009empirical},
+and we extend the certificate to an estimated behaviour policy (Theorem~\ref{thm:robust}), the setting of
+every observational study.
