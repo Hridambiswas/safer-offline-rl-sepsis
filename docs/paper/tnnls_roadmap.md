@@ -21,16 +21,17 @@ paper's target.
   n_min.
 - Proofs are written out in full before any claim appears in the paper.
 
-## Status (2026-10-05, evening)
+## Status (2026-10-05, night)
 
 | Goal | Status | Done |
 |---|---|---|
 | Step 1 — honest CIs (decision 0011) | seed-combined CIs; coverage test; run 3 | 100 % |
-| G1 — theorem for D | Theorem 1 + proof; Theorem 2 (η-robust) + Corollary 3 (robustness value) + A2 guard; validity tests; pipeline step s12 | ~90 % |
-| G2 — proofs for B and C | Proposition 2, Corollary B2 (average vs worst-case caution), Proposition 3; numerical check on 300 MDPs | ~95 % |
-| G3 — simulator (method validation) | simulator built and calibrated; experiment s13 crash-tested; full run stopped by the PC's low-memory guard — to rerun with fewer parallel workers | ~50 % |
-| G4 — certified range | pre-registered plan + Amendment 1; endpoints P1–P3 complete: 0/5 certified, non-inferior on MIMIC-IV test and eICU | ~90 % |
+| G1 — theorem for D | Theorem 1 + proof; Theorem 2 (η-robust) + Corollary 3 (robustness value) + A2 guard; validity tests; pipeline step s12; written into the manuscript appendix | ~95 % |
+| G2 — proofs for B and C | Proposition 2, Corollary B2 (average vs worst-case caution), Proposition 3; numerical check on 300 MDPs; manuscript appendix | ~95 % |
+| G3 — simulator (method validation) | 10 datasets complete: the τ frontier is real (monotone in every dataset), OPE intervals over-confident under clinician-model error (coverage ≤ 20 %), certificate valid in every setting (0 of 27 certificates truly worse), power governed by η — [results](theory/G3_simulator_validation.md) | 100 % |
+| G4 — certified range | pre-registered plan + Amendments 1–2; P1–P3 complete (0/5 certified, non-inferior); **Amendment 2 (cross-fitted, η = 0.02) committed and running** — endpoints C1–C3 pending | ~90 % |
+| Manuscript | IEEE LaTeX draft (`paper/manuscript/`): all sections, proofs appendix, 6 publication figures (`paper/figures_pub/`); placeholders for the cross-fit result and the author list | ~65 % |
 
-Overall progress toward TNNLS level (same weights as the 36 % estimate): about **75 %**
-(pipeline 27 + G4 9 + G1 18 + G2 14 + G3 5 + writing 2). Remaining: the simulator run (G3), s10/s11/s09
-report refresh, cross-fitted certification for power, and the manuscript.
+Overall progress toward TNNLS level (same weights as the 36 % estimate): about **88 %**
+(pipeline 27 + G4 9 + G1 19 + G2 14 + G3 10 + writing 9). Remaining: cross-fit endpoints C1–C3 into the
+paper, author list, compile on Overleaf and proof-read, internal review, cover letter.
