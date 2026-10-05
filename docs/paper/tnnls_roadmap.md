@@ -22,5 +22,8 @@ paper's target.
 - Proofs are written out in full before any claim appears in the paper.
 
 ## Status
-- G4: the frontier is implemented (`evaluation.tau_frontier`) and run 2 is evaluating it.
+- G4: frontier evaluated (run 2, 2026-10-05). The data support moving ~4–6 % of the clinicians' dosing
+  probability (τ 2–3) before ESS collapses; estimated benefit grows inside that band (eICU τ = 3:
+  −1.37 [−2.62, −0.39]). Open: CIs that include FQE re-fit noise (decision 0011) and a validation
+  selection rule that can reach that band.
 - G1–G3: not started.
