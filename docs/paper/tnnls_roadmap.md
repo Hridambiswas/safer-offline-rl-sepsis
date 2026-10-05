@@ -22,8 +22,9 @@ paper's target.
 - Proofs are written out in full before any claim appears in the paper.
 
 ## Status
-- G4: frontier evaluated (run 2, 2026-10-05). The data support moving ~4–6 % of the clinicians' dosing
-  probability (τ 2–3) before ESS collapses; estimated benefit grows inside that band (eICU τ = 3:
-  −1.37 [−2.62, −0.39]). Open: CIs that include FQE re-fit noise (decision 0011) and a validation
-  selection rule that can reach that band.
-- G1–G3: not started.
+- Step 1 (decision 0011) **done**: CIs now include FQE re-fit and training variability (run 3).
+  Final method: MIMIC-IV test -0.70 [-1.55, +0.17], eICU -0.72 [-1.66, +0.22] pp — same direction, not significant.
+- G4: frontier evaluated with honest CIs. The data support moving only a few percent of the clinicians'
+  dosing probability; no frontier point is claimable (test-set, 7 values). Open: a validation
+  selection rule that can reach the τ 2–3 band, and a pre-specified primary analysis.
+- G1–G3: not started. Next: G1 (theorem for D) and G2 (proofs for B and C).
