@@ -16,6 +16,11 @@ Check: the clinicians' policy compared with itself gives Δ = 0.00 [−0.01, +0.
 non-determinism) differ by this much. The bootstrap CIs hold the FQE fit fixed, so they miss this source
 of variance — [decision 0011](../decisions/0011-fqe-refit-noise.md).
 
+**Run 3:** the reference is re-fitted with every evaluation seed and method seed k is compared with
+reference fit k (common random numbers); the CIs then include the spread between seeds
+([paired_bootstrap.md](paired_bootstrap.md)). The clinicians' self-comparison is exactly 0 by
+construction; the re-fit noise shows in every other method's between-seed spread.
+
 Code: `clinician_reference`, `_paired` in [`src/rlsepsis/eval/ope.py`](../../src/rlsepsis/eval/ope.py);
 `make_references` in [`pipeline/s08_evaluate.py`](../../pipeline/s08_evaluate.py). The run-1 style
 Δ vs observed mortality is still reported (`dMort_*` columns).
