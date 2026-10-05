@@ -1,0 +1,55 @@
+\section{Discussion}
+\label{sec:discussion}
+
+\textbf{What is guaranteed.} With probability at least 95\,\%, and tolerating a per-decision error of the
+clinician model of up to $\eta$, the deployed policy is not worse than current practice
+(Theorems~\ref{thm:cert}--\ref{thm:robust}). The guarantee does not depend on the accuracy of any
+off-policy estimate, on the selection rule, or on how many candidates were tried. On the pre-registered
+analysis it was achieved in the least interesting way: by deploying the clinicians' policy, because no
+improvement could be certified. The certified bounds say more: the best candidate of each seed is certified to be
+at most 0.4--1.0 pp worse than the clinicians, so whatever benefit a well-covered, near-practice policy
+offers on these data is too small to be certified with about 1{,}500 certification stays.
+
+\textbf{What the frontier shows.} The frontier answers the question that headline estimates hide: how
+much improvement can the data support at each distance from practice? On MIMIC-IV and eICU the answer is
+a few tenths of a percentage point within the first 5\,\% of the dose probability, and beyond about
+10\,\% the data stop supporting any statement because the effective sample size falls below 30. The
+simulator shows that this shape is not an artefact: the true frontier is monotone, but its estimate is
+biased by the clinician model, which is precisely the bias the robust certificate absorbs.
+
+\textbf{Why published improvements should be read with care.} In our evaluation the published methods
+reproduce the pattern of large but fragile estimates: point estimates between $-14$ and $+19$ pp, all
+resting on at most 26 effective patients, with the size (and for one method the sign) depending on
+the database. The simulator
+gives the reason: a learner that changes most decisions can be truly better (CQL in the simulator) or
+truly worse (behaviour cloning) without the data being able to tell which. This agrees with earlier
+critiques~\cite{gottesman2019guidelines,jeter2019does,luo2024reinforcement}; certified deferral turns the
+critique into a procedure that either certifies or abstains.
+
+\textbf{The failed attempt is a result.} Attempt~1 shows a failure mode that, to our knowledge, has not
+been reported for HCPI-style certificates: with an estimated behaviour policy, a small per-decision bias
+compounds over a trajectory, and selecting among many candidates finds the ones that exploit it. The
+remedies are structural (deferral reduces the number of compounded decisions; Corollary~\ref{cor:robustness})
+and statistical (the robust deflation of Theorem~\ref{thm:robust} and the falsification guard).
+
+\textbf{Limitations.} (i) No unmeasured confounding (Assumption~\ref{as:markov}) cannot be tested; the
+robustness value addresses errors in the clinician model, not confounding. (ii) The magnitude of a
+certified gain is guaranteed only if $\eta$ covers the clinician model's true error; we choose $\eta$ from
+the measured inflation on validation data, which is an estimate. (iii) The 4-h discretisation and the
+$5\times5$ dose grid coarsen clinical decisions~\cite{sun2025exploring}. (iv) Both databases are from the
+United States; MIMIC-IV is a single centre. (v) Propositions~\ref{prop:alpha}--\ref{prop:dose} hold in the
+tabular policy-evaluation setting; contributions A--C did not change the estimated outcomes measurably on
+real data, and their role is the guarantee. (vi) The simulator was designed with a known flaw in the
+simulated clinicians; it validates the method, not the size of a clinical benefit.
+
+\section{Conclusion}
+\label{sec:conclusion}
+Offline RL for sepsis dosing should be judged by what can be guaranteed, not by what can be estimated.
+Certified deferral changes the clinicians' dose only where the data support it, certifies the change on
+held-out patients, and otherwise returns current practice; we proved that it is never worse than the
+clinicians with high probability, also under an imperfect clinician model, and showed in a simulator that
+the guarantee holds where off-policy intervals fail. On MIMIC-IV and eICU, sixteen learned policies were
+indistinguishable from the clinicians and no improvement could be certified; the deviation--benefit
+frontier shows that the improvement the data can support near current practice is a few tenths of a
+percentage point. Larger certification sets, better-specified clinician models and prospective data are
+the routes to certifiable improvement.
