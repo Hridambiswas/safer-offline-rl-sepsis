@@ -16,5 +16,9 @@ with its own reference fit; (3) combine bootstrap and between-fit variance in th
 mean within-fit bootstrap variance + between-fit variance).
 
 ## Consequence
-Changes s08 only (no retraining); about 45 minutes per evaluation run. Required before goal G1's empirical
-certificate can be matched to the theorem.
+Implemented the same day (run 3, s08 + s09 only, 47 min). Simulation coverage 95.5–97.1 %
+(old: down to 67.6 %). Final method: MIMIC-IV test -0.70 [-1.55, +0.17], eICU -0.72 [-1.66, +0.22],
+eICU all hospitals -0.59 [-1.72, +0.56] pp — consistent direction, no interval excludes 0. The run-2 eICU
+"significant" result was an artefact of ignoring re-fit noise. The run-2 FQE result that the naive
+"most frequent dose" beats the clinicians by 4.4 pp was single-seed noise too
+(5 seeds: -1.14 [-4.95, +2.69] pp).
