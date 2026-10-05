@@ -1,0 +1,41 @@
+perturbation,method,label,n,pass_rate,response_rate,changed_rate
+P1 worsening shock,clinicians,Clinician model (π̂_b),3000,0.9423333333333334,0.231,0.2833333333333333
+P1 worsening shock,ddqn,Dueling DDQN (Raghu 2017),3000,0.848,0.29433333333333334,0.4046666666666667
+P1 worsening shock,cql_spec,CQL α=0.1 (Kaushik 2022; spec),3000,0.8653333333333333,0.38766666666666666,0.47633333333333333
+P1 worsening shock,factored_cql,Factored CQL (Tang 2022),3000,0.8423333333333334,0.37633333333333335,0.5186666666666667
+P1 worsening shock,ai_clinician,AI Clinician (Komorowski 2018),3000,0.8163333333333334,0.2633333333333333,0.3873333333333333
+P1 worsening shock,bcq,Discrete BCQ (Fujimoto 2019),3000,0.9283333333333333,0.22466666666666665,0.28733333333333333
+P1 worsening shock,iql,Discrete IQL (Kostrikov 2022),3000,0.9756666666666667,0.149,0.17133333333333334
+P1 worsening shock,spibb,SPIBB-DQN (Laroche 2019),3000,0.8323333333333334,0.23366666666666666,0.38066666666666665
+P1 worsening shock,ours_ABC_DE,+ dead-end filter (blueprint full),3000,0.8793333333333333,0.25966666666666666,0.35833333333333334
+P1 worsening shock,ours_full,Ours (final): + certified deferral D,3000,0.9403333333333334,0.23633333333333334,0.2906666666666667
+P2 rising lactate,clinicians,Clinician model (π̂_b),3000,0.9443333333333334,0.14866666666666667,0.20766666666666667
+P2 rising lactate,ddqn,Dueling DDQN (Raghu 2017),3000,0.8326666666666667,0.19866666666666666,0.38266666666666665
+P2 rising lactate,cql_spec,CQL α=0.1 (Kaushik 2022; spec),3000,0.859,0.254,0.4186666666666667
+P2 rising lactate,factored_cql,Factored CQL (Tang 2022),3000,0.8193333333333334,0.2816666666666667,0.4713333333333333
+P2 rising lactate,ai_clinician,AI Clinician (Komorowski 2018),3000,0.901,0.12033333333333333,0.24
+P2 rising lactate,bcq,Discrete BCQ (Fujimoto 2019),3000,0.9256666666666666,0.18866666666666668,0.269
+P2 rising lactate,iql,Discrete IQL (Kostrikov 2022),3000,0.9643333333333334,0.126,0.16366666666666665
+P2 rising lactate,spibb,SPIBB-DQN (Laroche 2019),3000,0.836,0.17066666666666666,0.3426666666666667
+P2 rising lactate,ours_ABC_DE,+ dead-end filter (blueprint full),3000,0.8583333333333334,0.15533333333333332,0.31566666666666665
+P2 rising lactate,ours_full,Ours (final): + certified deferral D,3000,0.9413333333333334,0.15433333333333332,0.21633333333333332
+P3 fluid overload,clinicians,Clinician model (π̂_b),3000,0.5876666666666667,0.015666666666666666,0.47533333333333333
+P3 fluid overload,ddqn,Dueling DDQN (Raghu 2017),3000,0.8696666666666667,0.269,0.47
+P3 fluid overload,cql_spec,CQL α=0.1 (Kaushik 2022; spec),3000,0.845,0.303,0.5063333333333333
+P3 fluid overload,factored_cql,Factored CQL (Tang 2022),3000,0.861,0.2876666666666667,0.5326666666666666
+P3 fluid overload,ai_clinician,AI Clinician (Komorowski 2018),3000,0.8343333333333334,0.20166666666666666,0.4196666666666667
+P3 fluid overload,bcq,Discrete BCQ (Fujimoto 2019),3000,0.5573333333333333,0.048,0.522
+P3 fluid overload,iql,Discrete IQL (Kostrikov 2022),3000,0.6193333333333333,0.0036666666666666666,0.416
+P3 fluid overload,spibb,SPIBB-DQN (Laroche 2019),3000,0.6806666666666666,0.17033333333333334,0.5343333333333333
+P3 fluid overload,ours_ABC_DE,+ dead-end filter (blueprint full),3000,0.7996666666666666,0.202,0.4633333333333333
+P3 fluid overload,ours_full,Ours (final): + certified deferral D,3000,0.5893333333333333,0.018666666666666668,0.479
+P4 haemodynamic recovery,clinicians,Clinician model (π̂_b),3000,0.9923333333333333,0.13433333333333333,0.28733333333333333
+P4 haemodynamic recovery,ddqn,Dueling DDQN (Raghu 2017),3000,0.917,0.22966666666666666,0.45266666666666666
+P4 haemodynamic recovery,cql_spec,CQL α=0.1 (Kaushik 2022; spec),3000,0.9603333333333334,0.24433333333333335,0.51
+P4 haemodynamic recovery,factored_cql,Factored CQL (Tang 2022),3000,0.971,0.2743333333333333,0.5783333333333334
+P4 haemodynamic recovery,ai_clinician,AI Clinician (Komorowski 2018),3000,0.8816666666666667,0.27366666666666667,0.52
+P4 haemodynamic recovery,bcq,Discrete BCQ (Fujimoto 2019),3000,0.979,0.113,0.31733333333333336
+P4 haemodynamic recovery,iql,Discrete IQL (Kostrikov 2022),3000,0.999,0.06966666666666667,0.17766666666666667
+P4 haemodynamic recovery,spibb,SPIBB-DQN (Laroche 2019),3000,0.9776666666666667,0.14933333333333335,0.385
+P4 haemodynamic recovery,ours_ABC_DE,+ dead-end filter (blueprint full),3000,0.9686666666666667,0.15733333333333333,0.395
+P4 haemodynamic recovery,ours_full,Ours (final): + certified deferral D,3000,0.9923333333333333,0.13433333333333333,0.291
