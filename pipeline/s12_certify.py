@@ -3,17 +3,23 @@ Step 12 — High-confidence certification of Contribution D (goal G1, Theorem 1;
 docs/theory/G1_certified_deferral_theorem.md) and the certified frontier (goal G4).
 
 For each training seed, from the trained Q-ensemble "+ A + B + C" (ours_ABC):
-  candidates   behaviour-anchored deferral policies over τ × n_min × κ × δ_D
-               (τ: evaluation.tau_frontier; n_min: 0 and the 10 % / 25 % quantiles of training n̂;
-                κ: evaluation.kappa_grid; δ_D: evaluation.delta_grid)
+  candidates   behaviour-anchored deferral policies over τ × n_min × margin × κ × δ_D
+               (τ: evaluation.tau_frontier; n_min: 50/75/90 % quantiles of training n̂;
+                margin: 75/90/95/99 % quantiles of the pessimistic advantage on TRAINING states;
+                κ: evaluation.kappa_grid; δ_D: evaluation.delta_grid) — Amendment 1: thresholds high
+               enough that D really defers, so few decisions per trajectory are changed
   selection    on half A of the validation split: maximise the (1 − δ) lower bound over
                candidates × truncation level c (nothing selected here uses half B)
-  certificate  ONE (1 − δ) lower bound on V(π) − V(π_b) on half B (betting bound, δ = 0.05);
-               deploy the candidate if the bound is ≥ 0, otherwise the clinicians' policy
+  certificate  ONE (1 − δ) lower bound on V(π) − V(π_b) on half B (betting bound, δ = 0.05),
+               robust to a per-decision clinician-model error of η0 = 0.05 (Theorem 2: weights
+               deflated by (1 + η0)^(−K), K = changed decisions); deploy if the bound is ≥ 0 and the
+               A2 guard (E[min(w, c)] ≤ 1) is not falsified, otherwise the clinicians' policy
   frontier     for each τ, the half-B bound of the candidate selected on A within that τ
                (descriptive; only the overall selection is a certificate)
 
-Pre-registered in docs/paper/analysis_plan_G4.md before the first run.
+Pre-registered in docs/paper/analysis_plan_G4.md before the first run; Amendment 1 (robust
+certificate, stricter deferral) registered before the second run, after the first run's bounds were
+shown to be invalid (decision 0012).
 
 Outputs
   results/<dataset>/policies/ours_cert/seed<k>.{npz,json}   deployed policy + certificate record
@@ -48,6 +54,7 @@ from s07_train_policies import ENS, EVAL_SPLITS  # noqa: E402
 DELTA = 0.05                 # pre-registered confidence level
 SPLIT_SEED = 2026            # pre-registered split of the validation set into A / B
 METHOD = "betting"           # pre-registered lower-bound method
+ETA0 = 0.05                  # Amendment 1: assumed per-decision error of the clinician model
 
 
 def main():
@@ -68,10 +75,10 @@ def main():
     G_val = returns(data["val"], ev["gamma_eval"])
 
     train_n = nhat["train"][data["train"]["valid"] > 0]
-    n_grid = [0.0] + [float(np.quantile(train_n, q)) for q in (0.10, 0.25)]
-    grid = [(t, n, k, dl) for t in ev["tau_frontier"] for n in n_grid
-            for k in ev["kappa_grid"] for dl in ev["delta_grid"]]
+    n_grid = [float(np.quantile(train_n, q)) for q in (0.50, 0.75, 0.90)]
+    margin_q = (0.75, 0.90, 0.95, 0.99)
     q = cfg["qnet"]
+    vt = data["train"]["valid"] > 0
 
     records, frontier = [], []
     for seed in cfg["seeds"]:
@@ -81,19 +88,32 @@ def main():
                                               f"seed{seed}.pt"), map_location=dev))
         model.eval()
         qv = {s: q_values(model, Z[s], dev) for s in ["val"] + EVAL_SPLITS}
+        mu_tr, sd_tr = q_values(model, Z["train"], dev)
 
-        def policy(split, tau, n_min, kappa, delta_d):
+        def policy(split, tau, n_min, margin, kappa, delta_d):
             return anchored_policy(*qv[split], pib[split], nhat[split], kappa, tau, n_min,
-                                   qdead[split], delta_d)
+                                   qdead[split], delta_d, margin=margin)
 
-        names, weights = [], {}
-        for (tau, n_min, kappa, delta_d) in grid:
-            name = f"tau={tau:g}|n_min={n_min:g}|kappa={kappa:g}|delta={delta_d:g}"
-            pi_val, _ = policy("val", tau, n_min, kappa, delta_d)
+        # advantage margins from TRAINING states only (per κ)
+        margins = {}
+        for kappa in ev["kappa_grid"]:
+            S_tr = mu_tr - kappa * sd_tr
+            adv = (S_tr.max(-1) - (pib["train"] * S_tr).sum(-1))[vt]
+            margins[kappa] = [float(np.quantile(adv, qq)) for qq in margin_q]
+        grid = [(t, n, mg, k, dl) for t in ev["tau_frontier"] for n in n_grid
+                for k in ev["kappa_grid"] for mg in margins[k] for dl in ev["delta_grid"]]
+
+        names, weights, changed = [], {}, {}
+        vv = data["val"]["valid"] > 0
+        for (tau, n_min, margin, kappa, delta_d) in grid:
+            name = (f"tau={tau:g}|n_min={n_min:g}|margin={margin:.4f}|kappa={kappa:g}"
+                    f"|delta={delta_d:g}")
+            pi_val, defer = policy("val", tau, n_min, margin, kappa, delta_d)
             weights[name] = trajectory_weights(pi_val, pib["val"], data["val"])
+            changed[name] = ((~defer) & vv).sum(1)
             names.append(name)
         cert = select_and_certify_weights(weights, G_val, delta=DELTA, split_seed=SPLIT_SEED,
-                                          method=METHOD)
+                                          method=METHOD, changed=changed, eta=ETA0)
         tab = pd.DataFrame.from_dict(cert["table"], orient="index")
         params = pd.DataFrame([dict(kv.split("=") for kv in n.split("|")) for n in tab.index],
                               index=tab.index).astype(float)
@@ -103,15 +123,21 @@ def main():
         sel = cert["selected"]
         p = params.loc[sel]
         log = {"method": "ours_cert", "label": "Ours (certified D)", "seed": seed,
-               "selected": sel, "tau": p["tau"], "n_min": p["n_min"], "kappa": p["kappa"],
-               "delta": p["delta"], "c": cert["c"], "certified": cert["certified"],
-               "lb_value": cert["lb_value"], "mortality_change_ub_pp": cert["mortality_change_ub_pp"],
+               "selected": sel, "tau": p["tau"], "n_min": p["n_min"], "margin": p["margin"],
+               "kappa": p["kappa"], "delta": p["delta"], "c": cert["c"],
+               "certified": cert["certified"], "lb_value": cert["lb_value"],
+               "mortality_change_ub_pp": cert["mortality_change_ub_pp"],
+               "eta0": ETA0, "lb_value_eta0": cert["lb_value_eta0"],
+               "weight_mean_lb": cert["weight_mean_lb"], "a2_falsified": cert["a2_falsified"],
+               "robustness_eta": cert["robustness_eta"],
+               "mean_changed_steps_val": cert["table"][sel]["mean_changed_steps"],
                "conf_delta": DELTA, "bound": METHOD, "n_A": cert["n_A"], "n_B": cert["n_B"],
                "n_candidates": len(names)}
         acts, probs = {}, {}
         for s in EVAL_SPLITS:
             if cert["certified"]:
-                probs[s], defer = policy(s, p["tau"], p["n_min"], p["kappa"], p["delta"])
+                probs[s], defer = policy(s, p["tau"], p["n_min"], p["margin"], p["kappa"],
+                                         p["delta"])
                 v = data[s]["valid"] > 0
                 log[f"defer_rate_{s}"] = float(defer[v].mean())
             else:                                         # fall back: the clinicians' policy
@@ -129,11 +155,15 @@ def main():
             r = g.loc[g["lb_A"].idxmax()]
             frontier.append({"seed": seed, "tau": tau, "lb_A": r["lb_A"], "lb_B": r["lb_B"],
                              "mortality_change_ub_pp": -100 * r["lb_B"] / 30.0, "c": r["c_A"],
-                             "ess_val": r["ess_full"], "share_trajectories_changed": r["share_w_ne_1"]})
-        print(f"  seed {seed}: selected {sel} (c = {cert['c']:g}); half-B bound "
-              f"{cert['lb_value']:+.3f} value = mortality change ≤ {cert['mortality_change_ub_pp']:+.2f} pp "
-              f"-> {'CERTIFIED' if cert['certified'] else 'not certified: defer to clinicians'}",
-              flush=True)
+                             "ess_val": r["ess_full"], "share_trajectories_changed": r["share_w_ne_1"],
+                             "mean_changed_steps": r["mean_changed_steps"]})
+        verdict = "CERTIFIED" if cert["certified"] else "not certified: defer to clinicians"
+        print(f"  seed {seed}: selected {sel} (c = {cert['c']:g}, "
+              f"{log['mean_changed_steps_val']:.2f} changed decisions / stay); robust half-B bound "
+              f"{cert['lb_value']:+.3f} value (mortality change <= "
+              f"{cert['mortality_change_ub_pp']:+.2f} pp; eta=0 bound {cert['lb_value_eta0']:+.3f}); "
+              f"A2 guard {cert['weight_mean_lb']:.3f}; robustness eta* {cert['robustness_eta']:.3f} "
+              f"-> {verdict}", flush=True)
 
     certs = pd.DataFrame(records)
     certs.to_csv(cert_dir / "certificates.csv", index=False)
