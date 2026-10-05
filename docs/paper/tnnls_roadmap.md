@@ -21,17 +21,18 @@ paper's target.
   n_min.
 - Proofs are written out in full before any claim appears in the paper.
 
-## Status (2026-10-05, night)
+## Status (2026-10-05, late night)
 
 | Goal | Status | Done |
 |---|---|---|
 | Step 1 — honest CIs (decision 0011) | seed-combined CIs; coverage test; run 3 | 100 % |
-| G1 — theorem for D | Theorem 1 + proof; Theorem 2 (η-robust) + Corollary 3 (robustness value) + A2 guard; validity tests; pipeline step s12; written into the manuscript appendix | ~95 % |
-| G2 — proofs for B and C | Proposition 2, Corollary B2 (average vs worst-case caution), Proposition 3; numerical check on 300 MDPs; manuscript appendix | ~95 % |
-| G3 — simulator (method validation) | 10 datasets complete: the τ frontier is real (monotone in every dataset), OPE intervals over-confident under clinician-model error (coverage ≤ 20 %), certificate valid in every setting (0 of 27 certificates truly worse), power governed by η — [results](theory/G3_simulator_validation.md) | 100 % |
-| G4 — certified range | pre-registered plan + Amendments 1–2; P1–P3 complete (0/5 certified, non-inferior); **Amendment 2 (cross-fitted, η = 0.02) committed and running** — endpoints C1–C3 pending | ~90 % |
-| Manuscript | IEEE LaTeX draft (`paper/manuscript/`): all sections, proofs appendix, 6 publication figures (`paper/figures_pub/`); placeholders for the cross-fit result and the author list | ~65 % |
+| G1 — theorem for D | Theorems 1–2, Corollary 3 (robustness value), guard; **Remark 4 (deferral localises A2), Remark 5 (guard power vs truncation), Corollary 6 (inverting the guard: a 95 % lower bound on the clinician model's error)**; validity tests; manuscript appendix | ~97 % |
+| G2 — proofs for B and C | Propositions 2–3, Corollary B2; numerical check on 300 MDPs; manuscript appendix | ~95 % |
+| G3 — simulator (method validation) | 10 datasets; frontier real, OPE CIs over-confident, certificate valid (0 / 27 wrong) — [results](theory/G3_simulator_validation.md) | 100 % |
+| G4 — certified range | all analyses complete — [results](paper/G4_results_certified_deferral.md): attempt 2 (0 / 5), Amendment 2 cross-fitted (0 / 10; guard blocked 10 / 10), Amendment 3 post hoc (18 certificates, none robust to the clinician-model error η_L = 0.070–0.080 the data establish); conclusion: no certified improvement, the clinician model is the bottleneck | 100 % |
+| Manuscript | IEEE LaTeX draft complete (all results in, abstract 228 words, 6 figures, proofs appendix); author list / affiliations to fill; not yet compiled (no LaTeX on the lab PC — use Overleaf) | ~75 % |
 
-Overall progress toward TNNLS level (same weights as the 36 % estimate): about **88 %**
-(pipeline 27 + G4 9 + G1 19 + G2 14 + G3 10 + writing 9). Remaining: cross-fit endpoints C1–C3 into the
-paper, author list, compile on Overleaf and proof-read, internal review, cover letter.
+Overall progress toward TNNLS level (same weights as the 36 % estimate): about **91 %**
+(pipeline 27 + G4 10 + G1 19 + G2 14 + G3 10 + writing 11). Remaining: author list, compile and
+proof-read on Overleaf, internal review, cover letter; optional but valuable — a better-specified clinician
+model (the bottleneck the inverted guard identified) and a rerun of the certificate with it.
