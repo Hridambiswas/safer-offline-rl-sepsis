@@ -7,6 +7,7 @@ Run the RL sepsis-treatment pipeline in order.
   s05  GRU encoder pre-training
   s06  Clinician model, dead-end network, data coverage
   s07  Train all policies (prior work, ablations, ours; 5 seeds in parallel)
+  s12  High-confidence certification of Contribution D (Theorem 1) and certified frontier
   s08  Off-policy evaluation (Δ mortality vs clinicians), safety, subgroups
   s10  OVISS-style concordance analysis with E-values and falsification
   s11  Guideline-anchored counterfactual audits
@@ -43,6 +44,7 @@ STEPS = [
     ("s05", "s05_pretrain_encoder.py", "GRU encoder pre-training"),
     ("s06", "s06_support_models.py", "Clinician model, dead-end network, coverage"),
     ("s07", "s07_train_policies.py", "Train all policies (5 seeds in parallel)"),
+    ("s12", "s12_certify.py", "High-confidence certification of D (Theorem 1)"),
     ("s08", "s08_evaluate.py", "Off-policy evaluation, safety, subgroups"),
     ("s10", "s10_concordance.py", "Concordance analysis (OVISS-style)"),
     ("s11", "s11_audit.py", "Guideline-anchored counterfactual audits"),
