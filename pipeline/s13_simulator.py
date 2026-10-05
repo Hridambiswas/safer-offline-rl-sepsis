@@ -12,7 +12,9 @@ policy is known by simulating fresh patients):
   checks       (i) OPE (WIS / FQE / WDR, same-estimator Δ, bootstrap CI) vs the truth: error, coverage,
                    ranking (Spearman)
                (ii) certificate validity: never certify a policy that is truly worse (rate ≤ δ)
-               (iii) certificate power vs certification-set size: 1,500 / 5,000 / 20,000 stays
+               (iii) certificate power and validity vs certification-set size (1,500 / 5,000 /
+                    20,000 stays) × robustness η ∈ {0, 0.01, 0.02, 0.05} × candidate family
+                    ("deferral": Amendment-1 thresholds; "full": also no / light deferral)
                (iv) the true deviation–benefit frontier of D vs its estimate
 
 Outputs: results/<dataset>/simulator/{rep<k>.json, methods.csv, certificates.csv, frontier.csv,
@@ -52,6 +54,7 @@ N_TRAIN, N_VAL, N_TEST, N_TRUTH = 10_000, 3_000, 5_000, 20_000
 CERT_SIZES = (1_500, 5_000, 20_000)
 TAUS = (1.0, 2.0, 3.0, 5.0, 10.0, 30.0)
 ETA0, DELTA = 0.05, 0.05
+ETAS = (0.0, 0.01, 0.02, 0.05)       # certificate robustness levels (power / validity curve)
 
 
 def add_rewards(d, cfg):
@@ -199,16 +202,27 @@ def run_replicate(rep, cfg, dev, fast=False):
     mu_tr, sd_tr = q_values(ours, X["train"], dev)
     train_n = nhat["train"][vt]
     n_grid = [float(np.quantile(train_n, qq)) for qq in (0.5, 0.75, 0.9)]
-    grid = []
+    grid, family = [], {}
     for kappa in (0.0, 1.0):
         S_tr = mu_tr - kappa * sd_tr
         adv = (S_tr.max(-1) - (pib["train"] * S_tr).sum(-1))[vt]
-        for mg in [float(np.quantile(adv, qq)) for qq in (0.75, 0.9, 0.95, 0.99)]:
-            for tau in TAUS:
-                for n_min in n_grid:
-                    for delta_d in (0.5, 0.8):
+        mq = [float(np.quantile(adv, qq)) for qq in (0.75, 0.9, 0.95, 0.99)]
+        for tau in TAUS:
+            for delta_d in (0.5, 0.8):
+                for mg in mq:
+                    for n_min in n_grid:
                         grid.append((tau, n_min, mg, kappa, delta_d))
-    certs = []
+                        family[grid[-1]] = {"deferral"}
+                for mg in (0.0, mq[0]):                 # light / no deferral
+                    for n_min in (0.0, n_grid[0]):
+                        key = (tau, n_min, mg, kappa, delta_d)
+                        if key not in family:
+                            grid.append(key)
+                            family[key] = set()
+                        family[key].add("full")
+    for key in family:                                  # 'full' contains every candidate
+        family[key].add("full")
+    certs, grid_rows, true_cache = [], [], {}
     for n_cert in CERT_SIZES:
         cd = add_rewards(generate(n_cert // scale_n, seed=base + 20 + n_cert, hazard_intercept=B0), cfg)
         xc = sc(cd["S"])
@@ -225,19 +239,31 @@ def run_replicate(rep, cfg, dev, fast=False):
             W[nm] = trajectory_weights(pi, pb_c, cd)
             Kc[nm] = ((~defer) & vc).sum(1)
             names[nm] = (tau, n_min, mg, kappa, delta_d)
-        out = select_and_certify_weights(W, returns(cd, 1.0), delta=DELTA, split_seed=rep,
-                                         changed=Kc, eta=ETA0)
-        p = names[out["selected"]]
-        true_sel = true_mortality(d_fn(*p), N_TRUTH // scale_n, seed=base + 9, hazard_intercept=B0)
-        deployed = true_sel if out["certified"] else m_b
-        certs.append({"rep": rep, "n_cert": n_cert, "certified": out["certified"],
-                      "selected": out["selected"], "bound_dMort_ub_pp": out["mortality_change_ub_pp"],
-                      "true_dMort_selected_pp": 100 * (true_sel - m_b),
-                      "true_dMort_deployed_pp": 100 * (deployed - m_b),
-                      "a2_guard": out["weight_mean_lb"], "robustness_eta": out["robustness_eta"],
-                      "changed_per_stay": out["table"][out["selected"]]["mean_changed_steps"]})
+        G_c = returns(cd, 1.0)
+        for fam in ("deferral", "full"):
+            keep = [nm for nm in W if fam in family[names[nm]]]
+            for eta in ETAS:
+                out = select_and_certify_weights({k: W[k] for k in keep}, G_c, delta=DELTA,
+                                                 split_seed=rep, changed={k: Kc[k] for k in keep},
+                                                 eta=eta)
+                sel = out["selected"]
+                if sel not in true_cache:
+                    true_cache[sel] = true_mortality(d_fn(*names[sel]), N_TRUTH // scale_n,
+                                                     seed=base + 9, hazard_intercept=B0)
+                true_sel = true_cache[sel]
+                deployed = true_sel if out["certified"] else m_b
+                row = {"rep": rep, "n_cert": n_cert, "family": fam, "eta": eta,
+                       "certified": out["certified"], "selected": sel,
+                       "bound_dMort_ub_pp": out["mortality_change_ub_pp"],
+                       "true_dMort_selected_pp": 100 * (true_sel - m_b),
+                       "true_dMort_deployed_pp": 100 * (deployed - m_b),
+                       "a2_guard": out["weight_mean_lb"], "robustness_eta": out["robustness_eta"],
+                       "changed_per_stay": out["table"][sel]["mean_changed_steps"]}
+                grid_rows.append(row)
+                if fam == "deferral" and eta == ETA0:            # the registered protocol
+                    certs.append(row)
     return {"rep": rep, "clinician_mortality": m_b, "methods": rows, "certificates": certs,
-            "minutes": round((time.time() - t0) / 60, 1)}
+            "certificate_grid": grid_rows, "minutes": round((time.time() - t0) / 60, 1)}
 
 
 def summarize(cfg, sub="simulator"):
@@ -281,6 +307,50 @@ def summarize(cfg, sub="simulator"):
              "## Certificate (Theorems 1–2): validity and power by certification-set size", "",
              cagg.to_markdown(), "",
              "certified_but_worse must stay ≤ δ = 0.05 (validity); certified_rate is the power."]
+    grid_reps = [x for x in reps if "certificate_grid" in x]
+    if grid_reps:
+        CG = pd.DataFrame([c for x in grid_reps for c in x["certificate_grid"]])
+        CG.to_csv(out / "certificate_grid.csv", index=False)
+        CG["worse"] = CG["certified"] & (CG["true_dMort_deployed_pp"] > 0)
+        # magnitude: the certified bound (upper bound on the mortality change) must be ≥ the truth
+        CG["bound_overclaims"] = CG["certified"] & (CG["bound_dMort_ub_pp"] < CG["true_dMort_selected_pp"])
+        cg = CG.groupby(["family", "eta", "n_cert"]).agg(
+            datasets=("rep", "nunique"),
+            power_certified=("certified", "mean"),
+            wrong_certified_worse=("worse", "mean"),
+            bound_overclaims=("bound_overclaims", "mean"),
+            mean_true_gain_when_certified_pp=("true_dMort_deployed_pp",
+                                              lambda x: float(x[CG.loc[x.index, "certified"]].mean())
+                                              if CG.loc[x.index, "certified"].any() else float("nan")),
+            guard_fired=("a2_guard", lambda x: float((x > 1).mean())),
+            changed_per_stay=("changed_per_stay", "mean")).round(3)
+        cg.to_csv(out / "certificate_grid_summary.csv")
+        lines += ["", "## Certificate power and validity (family × η × certification stays)", "",
+                  cg.to_markdown(), "",
+                  "power_certified: share of datasets with a certified policy. wrong_certified_worse: "
+                  "certified a policy that is truly worse (Theorem 1 failure; must be ≤ δ = 0.05). "
+                  "bound_overclaims: certified bound promises more benefit than the truth (Corollary "
+                  "failure). guard_fired: the A2 falsification guard blocked the candidate. Family "
+                  "'deferral' = Amendment-1 thresholds; 'full' also allows light / no deferral."]
+        g = cg.loc["full"].reset_index()
+        fig_, axes = plt.subplots(1, 3, figsize=(14, 4))
+        for eta, gg in g.groupby("eta"):
+            axes[0].plot(gg["n_cert"], gg["power_certified"], "o-", label=f"η = {eta:g}")
+            axes[1].plot(gg["n_cert"], gg["wrong_certified_worse"], "o-", label=f"η = {eta:g}")
+            axes[2].plot(gg["n_cert"], gg["guard_fired"], "o-", label=f"η = {eta:g}")
+        axes[1].axhline(DELTA, ls="--", c="k", lw=1, label="δ = 0.05")
+        for ax, t in zip(axes, ("power: share certified", "validity: certified but truly worse",
+                                "A2 guard fired")):
+            ax.set_xscale("log")
+            ax.set_xlabel("certification stays")
+            ax.set_title(t)
+            ax.set_ylim(-0.03, 1.03)
+        axes[0].legend(fontsize=8)
+        fig_.suptitle("Simulator (method validation): certified deferral — power, validity and the "
+                      "A2 guard vs data size and robustness η")
+        plt.tight_layout()
+        plt.savefig(figd / "certificate_power_validity.png", dpi=200)
+        plt.close()
     (out / "summary.md").write_text("\n".join(lines), encoding="utf-8")
     print("\n".join(lines))
 
