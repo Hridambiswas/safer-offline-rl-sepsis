@@ -7,7 +7,8 @@ patient-level is stored here (PhysioNet DUA — see [docs/data/01_data_access_an
 |---|---|
 | [cohort/](cohort) | cohort summary, Table 1, missingness, dose bin edges, action distribution, reward analysis, eICU hospital filter |
 | [run1_2026-10-02/](run1_2026-10-02) | first full run: `REPORT.md`, paper tables, figures, OPE summaries per split, subgroups, TOPSIS + SMAA, concordance, audits |
-| [run2_2026-10-05/](run2_2026-10-05) | upgraded evaluation: same-estimator Δ, ESS flags, τ frontier, subgroup CIs; figures in [`figures/results/`](../figures/results) |
+| [run2_2026-10-05/](run2_2026-10-05) | upgraded evaluation: same-estimator Δ, ESS flags, τ frontier, subgroup CIs (CIs ignore re-fit noise) |
+| [run3_2026-10-05/](run3_2026-10-05) | **current**: run 2 with seed-combined CIs (patients + FQE re-fits + training); figures in [`figures/results/`](../figures/results) |
 | [training_logs/](training_logs) | per method and seed: validation-score history, selected κ / δ / τ / n_min, deferral rates; encoder history; support-model metrics |
 
 ## Run 1 in one table (MIMIC-IV test, n = 6,073; observed mortality 27.04 %)
@@ -35,6 +36,25 @@ Full tables: [`run1_2026-10-02/REPORT.md`](run1_2026-10-02/REPORT.md).
 The clinicians-vs-themselves row should be exactly 0; its offset (0.4–0.5 pp) is the noise of
 re-fitting FQE, not included in the CIs — see [decision 0011](../docs/decisions/0011-fqe-refit-noise.md).
 Full tables: [`run2_2026-10-05/REPORT.md`](run2_2026-10-05/REPORT.md).
+
+## Run 3 (current): seed-combined 95 % CIs (Δ mortality vs the clinicians' policy, WDR, pp)
+
+| Policy | MIMIC-IV test | eICU (quality-filtered) | ESS (test / eICU) |
+|---|---|---|---|
+| Ours (final, τ chosen on validation) | -0.70 [-1.55, +0.17] | -0.72 [-1.66, +0.22] | 1,047 / 2,673 |
+| Frontier τ = 30 | -0.29 [-0.52, -0.05] | -0.16 [-0.49, +0.16] | 1,023 / 4,238 |
+| Frontier τ = 10 | -0.35 [-0.95, +0.24] | -0.44 [-1.09, +0.21] | 1,031 / 3,730 |
+| Frontier τ = 5 | -0.42 [-0.96, +0.15] | -0.69 [-1.40, +0.02] | 1,031 / 2,748 |
+| Frontier τ = 3 | -0.67 [-1.48, +0.15] | -1.48 [-3.45, +0.51] | 892 / 1,562 |
+| Frontier τ = 2 | -0.82 [-1.40, -0.26] | -5.02 [-15.37, +6.96] | 560 / 738 |
+| Frontier τ = 1 | -0.55 [-3.50, +1.85] | -8.65 [-24.40, +11.83] | 45 / 39 |
+| Frontier τ = 0.3 | +0.67 [-9.22, +11.68] | -17.97 [-49.40, +22.88] | 3.5 † / 2.6 † |
+| SPIBB-DQN | -4.25 [-17.20, +10.48] | -3.79 [-18.37, +13.13] | 11.7 † / 26.5 † |
+| CQL α = 0.1 (replication) | -7.75 [-24.41, +11.29] | -5.70 [-24.21, +16.93] | 1.3 † / 1.7 † |
+
+CIs combine patient resampling with the spread between the 5 seeds (FQE re-fits and training). The
+clinicians compared with themselves give exactly 0 by construction (identical reference fit per seed).
+Full tables: [`run3_2026-10-05/REPORT.md`](run3_2026-10-05/REPORT.md).
 
 ## About dates and times
 The lab PC's system clock runs **13 h 28 min fast** (measured 2026-10-05 against the GitHub, Google and
