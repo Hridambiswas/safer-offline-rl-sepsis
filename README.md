@@ -38,9 +38,27 @@ but it behaves almost like the clinician model. Contributions A–C show no meas
 report: [results/run1_2026-10-02/REPORT.md](results/run1_2026-10-02/REPORT.md); what can and cannot be
 claimed: [docs/paper/claims_supported_by_results.md](docs/paper/claims_supported_by_results.md).
 
-**Run 2** (2026-10-05) upgrades the evaluation: Δ against the clinicians' policy under the *same*
-estimator, ESS reliability flags, a deviation–benefit frontier for D, and subgroup confidence
-intervals ([docs/methods](docs/methods)).
+## Run 2 (2026-10-05): upgraded evaluation
+
+Δ against the clinicians' policy under the **same** estimator, ESS flags, a deviation–benefit frontier
+for D and subgroup CIs ([docs/methods](docs/methods); report:
+[results/run2_2026-10-05/REPORT.md](results/run2_2026-10-05/REPORT.md)).
+
+| Ours (final) | MIMIC-IV test | eICU (quality-filtered) | eICU (all hospitals) |
+|---|---|---|---|
+| Δ mortality, WDR [95 % CI] | −0.65 pp [−1.39, +0.03] | **−0.61 pp [−1.09, −0.14]** | −0.41 pp [−1.02, +0.08] |
+| P(better than clinicians) | 0.79 | 0.82 | 0.66 |
+| ESS | 1,047 | 2,673 | 7,101 |
+
+**Deviation–benefit frontier (goal G4):** moving 4–6 % of the clinicians' dosing probability (τ = 3 → 2)
+keeps ESS in the hundreds and gives larger estimated benefits on eICU (τ = 3: −1.37 [−2.62, −0.39];
+τ = 2: −4.91 [−8.61, −0.44]); beyond ~10 % (τ ≤ 1) the evidence runs out (ESS 3–45). On MIMIC-IV test
+the same band gives −0.6 to −0.8 pp with CIs touching 0.
+
+**Caveat found by run 2:** re-fitting FQE on the *same* policy moves WDR by 0.4–0.5 pp and FQE by up to
+1 pp — as large as the effects above — and the bootstrap CIs do not include this. Until the CIs include
+FQE re-fit variability, none of these effects is claimed
+([decision 0011](docs/decisions/0011-fqe-refit-noise.md)).
 
 ## Roadmap to TNNLS — primary goals
 1. **G1** Certified deferral as a theorem: a high-probability guarantee of never being worse than the clinicians.
