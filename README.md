@@ -22,54 +22,37 @@ clinicians, behaviour cloning, Dueling DDQN (Raghu 2017), AI Clinician (Komorows
 (Kaushik 2022), Factored CQL (Tang 2022), discrete BCQ, discrete IQL, SPIBB-DQN, and the ablation
 ladder GRU → ensemble → A → B → C → dead-end filter → D.
 
-## Results so far (run 1, 2026-10-02)
+## Where things stand (2026-10-05)
 
-| | MIMIC-IV test (n = 6,073) | eICU external (n = 7,917) |
+**Paper:** IEEE TNNLS LaTeX draft in [`paper/manuscript/`](paper/manuscript/) with six publication figures in
+[`paper/figures_pub/`](paper/figures_pub/). Roadmap and progress: [docs/paper/tnnls_roadmap.md](docs/paper/tnnls_roadmap.md).
+
+| Question | Answer | Evidence |
 |---|---|---|
-| Clinicians' observed mortality | 27.04 % | 21.54 % |
-| Ours (final), estimated mortality | 26.51 % | 21.54 % |
-| Δ vs clinicians [95 % CI] | −0.52 pp [−1.53, +0.44] | 0.00 pp [−0.68, +0.71] |
-| Effective sample size | 1,047 | 2,673 |
-| Unconstrained deep RL baselines, ESS | 1.2–4.8 | 1.1–3.0 |
+| Does any learned policy beat the clinicians? | **No one can tell.** Sixteen learned policies (8 baselines, 8 ablations) rest on ≤ 26 effective patients; every 95 % CI is 12–55 pp wide and includes 0 | [run 3](results/run3_2026-10-05/REPORT.md), paper Fig. 5 |
+| How much improvement can the data support near current practice? | A few tenths of a pp: D at τ ≥ 2 moves ≤ 5 % of the clinicians' dose probability, estimated −0.3 to −0.8 pp, with hundreds to thousands of effective patients | paper Fig. 4 (τ frontier) |
+| Is D guaranteed not to be worse than the clinicians? | **Yes, with probability ≥ 95 %**, also with an imperfect clinician model (per-decision error ≤ η) | [Theorems 1–2](docs/theory/G1_certified_deferral_theorem.md) |
+| Can an improvement be certified on MIMIC-IV? | Not with 1,519 certification stays (pre-registered): 0 of 5 seeds; the method deploys the clinicians' policy, non-inferior on MIMIC-IV test (+0.02 [−0.31, +0.37] pp) and eICU (+0.13 [−0.19, +0.44] pp) | [G4 results](docs/paper/G4_results_certified_deferral.md), [run 4](results/run4_2026-10-05_certified/) |
+| With 4 × more data (cross-fitting, Amendment 2)? | Running; pre-registered before it started | [plan](docs/paper/analysis_plan_G4.md), [`pipeline/s14_crossfit.py`](pipeline/s14_crossfit.py) |
+| Does the method work where the truth is known? | Yes (simulator, method validation only): the τ frontier is real; off-policy CIs cover the truth in ≤ 20 % of datasets; the certificate never deployed a worse policy (0 of 27) | [G3](docs/theory/G3_simulator_validation.md), [results](results/simulator/) |
+| Are B and C proved? | Yes, in the tabular setting of CQL: B gives the same lower bound with average instead of worst-case pessimism; C concentrates it on far-from-practice doses | [G2](docs/theory/G2_proofs_B_and_C.md) |
 
-**Honest reading:** no method beats the clinicians under honest off-policy evaluation. The final
-method is the only learned policy whose estimate can be trusted, and its interval excludes large harm,
-but it behaves almost like the clinician model. Contributions A–C show no measurable effect. Full
-report: [results/run1_2026-10-02/REPORT.md](results/run1_2026-10-02/REPORT.md); what can and cannot be
-claimed: [docs/paper/claims_supported_by_results.md](docs/paper/claims_supported_by_results.md).
+**Honest reading.** The contribution is not a policy that beats clinicians but a method that can say
+*when* it does: it changes doses only where the data support it, certifies the change on held-out
+patients, and otherwise returns current practice. On these data it returns current practice.
 
-## Current results (run 3, 2026-10-05): honest confidence intervals
-
-Run 2 compared every method with the clinicians' policy under the **same** estimator, added ESS flags,
-a deviation–benefit frontier for D and subgroup CIs. It also showed that re-fitting FQE moves the
-estimates as much as the effects themselves. Run 3 therefore re-fits the clinician reference with
-every seed and reports **95 % CIs that combine patient resampling with the spread between seeds**
-(FQE re-fits and training randomness); in simulation they keep 95–97 % coverage where the old
-intervals fell to 67 % ([decision 0011](docs/decisions/0011-fqe-refit-noise.md),
-[test](tests/test_combine_seeds_coverage.py)).
-
-| Ours (final) vs clinicians | MIMIC-IV test | eICU (quality-filtered) | eICU (all hospitals) |
-|---|---|---|---|
-| Δ mortality, WDR [95 % CI] | -0.70 [-1.55, +0.17] pp | -0.72 [-1.66, +0.22] pp | -0.59 [-1.72, +0.56] pp |
-| P(better than clinicians) | 0.95 | 0.95 | 0.88 |
-| ESS | 1,047 | 2,673 | 7,101 |
-| spread between seeds / patient sampling (sd, pp) | 0.65 / 0.17 | 0.74 / 0.10 | 0.87 / 0.20 |
-
-**Honest reading.** The final method points the same way in both databases (about −0.6 to −0.7 pp,
-P(better) ≈ 0.95) and is safe (ESS > 1,000, OOD and extreme-dose rates equal to the clinicians'), but
-no interval excludes 0. The re-fit noise between seeds is 4–8 × larger than patient sampling, so the
-run-2 eICU result (−0.61 [−1.09, −0.14]) does not survive. Subgroups point the same way (31 of 32), with
-one CI excluding 0 — what chance alone produces. Full report:
-[results/run3_2026-10-05/REPORT.md](results/run3_2026-10-05/REPORT.md); what can be claimed:
+Earlier runs, kept for the record: [run 1](results/run1_2026-10-02/REPORT.md) (first full run),
+[run 2](results/run2_2026-10-05/) (same-estimator Δ, ESS flags, τ frontier),
+[run 3](results/run3_2026-10-05/REPORT.md) (seed-combined CIs, [decision 0011](docs/decisions/0011-fqe-refit-noise.md)),
+[run 4](results/run4_2026-10-05_certified/) (pre-registered certificate). What can and cannot be claimed:
 [docs/paper/claims_supported_by_results.md](docs/paper/claims_supported_by_results.md).
 
 ## Roadmap to TNNLS — primary goals
-1. **G1** Certified deferral as a theorem: a high-probability guarantee of never being worse than the clinicians.
-2. **G2** Complete proofs for B and C.
-3. **G3** One controlled-simulator experiment, labelled method validation only.
-4. **G4** Use the τ frontier to show where certified improvement is possible.
-
-Details and the readiness assessment: [docs/paper/](docs/paper).
+1. **G1** Certified deferral as a theorem — done (Theorems 1–2, Corollary 3, guard, validity tests).
+2. **G2** Complete proofs for B and C — done (Propositions 2–3, numerical check on 300 MDPs).
+3. **G3** One controlled-simulator experiment, labelled method validation only — done (10 datasets).
+4. **G4** Use the τ frontier to show where certified improvement is possible — frontier and pre-registered
+   certificate done; cross-fitted certificate running.
 
 ## Repository structure
 
@@ -77,13 +60,14 @@ Details and the readiness assessment: [docs/paper/](docs/paper).
 ├── configs/default.yaml           every hyperparameter (follows the blueprint)
 ├── run_pipeline.py                runs / resumes the pipeline (--check, --smoke, --from)
 ├── START_PIPELINE.bat             double-click runner (Windows)
-├── pipeline/                      s01 download … s11 audits (one script per step)
-├── tests/                         coverage test of the confidence intervals
+├── pipeline/                      s01 download … s11 audits, s12 certificate, s13 simulator, s14 cross-fit
+├── tests/                         CI coverage, certificate validity, tabular propositions
 ├── src/rlsepsis/
 │   ├── data/                      MIMIC-IV and eICU extraction, 4-h windows, preprocessing
 │   ├── models/                    GRU encoder, Q-networks, clinician model, coverage
 │   ├── algos/                     CQL + A/B/C/D, baselines (BCQ, IQL, SPIBB, AI Clinician, dead-end)
-│   └── eval/                      off-policy evaluation, safety metrics, TOPSIS / SMAA
+│   ├── eval/                      off-policy evaluation, certificate (Theorems 1–2), safety, TOPSIS / SMAA
+│   └── sim/                       sepsis simulator for method validation (G3)
 ├── docs/
 │   ├── blueprint/                 the blueprint PDF + one summary per section (all equations)
 │   ├── architecture/              every network and the decision rule
@@ -92,16 +76,23 @@ Details and the readiness assessment: [docs/paper/](docs/paper).
 │   ├── methods/                   OPE, same-estimator Δ, ESS, TOPSIS, SMAA, concordance, audits
 │   ├── literature/                22 related papers, results quoted from their abstracts
 │   ├── decisions/                 one file per decision / data-quality fix
-│   └── paper/                     TNNLS roadmap, readiness, supported claims
+│   ├── theory/                    G1 theorem + proofs, G2 proofs for B and C, G3 simulator
+│   └── paper/                     TNNLS roadmap, pre-registered analysis plan, G4 results, claims
 ├── figures/
 │   ├── blueprint/                 blueprint figures recreated from their formulas
 │   ├── eda/ features/ encoder/    cohort and model figures
-│   └── results/                   evaluation figures (run 2)
+│   ├── results/                   evaluation figures (runs 2–4)
+│   └── simulator/                 simulator figures (method validation)
+├── paper/
+│   ├── manuscript/                IEEE TNNLS LaTeX draft (sections, proofs appendix, references)
+│   └── figures_pub/               publication figures (vector PDF) and the script that makes them
 └── results/
     ├── cohort/                    Table 1, dose bins, rewards, hospital filter (aggregate)
     ├── run1_2026-10-02/           report, tables, figures, OPE, TOPSIS/SMAA, concordance, audits
     ├── run2_2026-10-05/           same-estimator Δ, ESS flags, τ frontier, subgroup CIs
-    ├── run3_2026-10-05/           run 2 with seed-combined (honest) CIs — current results
+    ├── run3_2026-10-05/           run 2 with seed-combined (honest) CIs
+    ├── run4_2026-10-05_certified/ pre-registered certified deferral (attempts 1–2)
+    ├── simulator/                 simulator experiment (method validation only)
     └── training_logs/             per method and seed: validation curves and selected settings
 ```
 
