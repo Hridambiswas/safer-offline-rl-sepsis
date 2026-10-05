@@ -10,7 +10,11 @@ on identical bootstrap resamples, where $\hat V_k(\hat\pi_b)$ uses the same esti
 settings: ρ ≡ 1 for WIS (equal to the observed return), FQE refitted for π̂_b once per split, and WDR
 with that FQE as control variate. Whatever bias the estimator has for policies near practice cancels.
 
-Check: the clinicians' policy compared with itself gives Δ = 0.00 [−0.01, +0.00] (smoke test).
+Check: the clinicians' policy compared with itself gives Δ = 0.00 [−0.01, +0.00] in the smoke test
+(300 FQE steps). On the full data (10,000 steps) it gives WDR +0.40 [+0.06, +0.74] (MIMIC-IV test) and
++0.50 [+0.18, +0.78] (eICU), FQE −0.44 and −1.04 pp: two FQE fits of the same policy (same seed, GPU
+non-determinism) differ by this much. The bootstrap CIs hold the FQE fit fixed, so they miss this source
+of variance — [decision 0011](../decisions/0011-fqe-refit-noise.md).
 
 Code: `clinician_reference`, `_paired` in [`src/rlsepsis/eval/ope.py`](../../src/rlsepsis/eval/ope.py);
 `make_references` in [`pipeline/s08_evaluate.py`](../../pipeline/s08_evaluate.py). The run-1 style
