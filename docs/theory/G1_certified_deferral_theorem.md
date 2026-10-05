@@ -122,6 +122,43 @@ $\{m : K_n(m) < 1/\delta\}$ contains $\mathbb E Y$ with probability $\ge 1-\delt
 bisection, $K_n$ being non-increasing in $m$) is the lower bound. The bet sizes use only past
 observations (predictable plug-in variance, Waudby-Smith & Ramdas 2024, Sect. 3).
 
+## 4b. Robustness to an imperfect clinician model (Theorem 2)
+
+Theorem 1 assumes the clinician model is the behaviour policy (A2). On MIMIC-IV it is not exactly: its
+probability floor puts about 2.5 % of the mass on doses clinicians practically never give, so for any
+policy that avoids those doses the per-decision importance ratio averages about 1.02 instead of 1. Over
+~11 changed decisions per stay this compounds to a 24 % inflation of the trajectory weight, enough to
+make the plain certificate report impossible gains (decision 0012). Deferral is the remedy, and the
+following theorem makes this precise.
+
+- **A2(η) (bounded misspecification).** For every state and dose, $\pi_b(a\mid s) \le (1+\eta)\,\hat\pi_b(a\mid s)$.
+
+For a candidate $\pi$ let $K_i$ be the number of decisions it changes in trajectory $i$ (non-deferred
+steps; on deferred steps the clinician acts, so the true and the computed ratio are both 1), let
+$\hat w_i$ be the weight computed with $\hat\pi_b$, and define
+$$X^{\eta}_i = \big(\min(\hat w_i\,(1+\eta)^{-K_i},\ c) - 1\big)(G_i - g_{\min}).$$
+
+**Theorem 2 (η-robust certificate).** Under A1, A2(η) and A3, running the procedure of Section 4 with
+$X^\eta$ in place of $X$ gives $\Pr(V(\pi_{\text{cert}}) < V(\pi_b)) \le \delta$.
+
+*Proof.* On a changed step the computed and true ratios differ by
+$\hat\pi_b^{-1}/\pi_b^{-1} = \pi_b/\hat\pi_b \le 1+\eta$; on a deferred step both ratios are 1. Hence
+$\hat w_i \le (1+\eta)^{K_i} w^\star_i$ with $w^\star$ the true weight, so $\hat w_i(1+\eta)^{-K_i} \le w^\star_i$
+and $\mathbb E[X^\eta] \le \mathbb E[(\min(w^\star,c) - 1)G'] \le V(\hat\pi) - V(\pi_b)$ by step (i) of
+Theorem 1's proof. Steps (ii)–(iii) are unchanged. ∎
+
+**Corollary 3 (robustness value; deferral buys robustness).** The largest $\eta$ for which the robust
+bound of a certified candidate stays $\ge 0$ is its *robustness value* $\eta^\star$ — the per-decision
+error of the clinician model the certificate tolerates (an analogue of the E-value for unmeasured
+confounding). Because the deflation is $(1+\eta)^{-K_i}$, the tolerated error grows as the policy
+changes fewer decisions: certified **deferral** is what makes a certificate robust to the behaviour
+model.
+
+**A falsification guard.** Under A2, $\mathbb E[\min(\hat w, c)] \le 1$ for every candidate. A
+$(1-\delta)$ lower bound of $\mathbb E[\min(\hat w (1+\eta)^{-K}, c)]$ on half B above 1 proves that the
+clinician model mis-states the probabilities of the doses this candidate favours; the candidate is then
+not deployed. Adding this requirement can only remove certifications, so validity is preserved.
+
 ## 5. Corollaries and remarks
 
 - **Never an uncertified change.** If no candidate is certified the method returns the clinicians'
