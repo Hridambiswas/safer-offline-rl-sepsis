@@ -1,0 +1,25 @@
+# ------------------------------------------------------------
+# PhysioNet data use agreement: credentialed data (and anything derived from it at
+# patient level) must NEVER be committed — not even to a private repository.
+# ------------------------------------------------------------
+/data/
+/models/
+*.csv.gz
+*.npz
+*.npy
+*.pkl
+*.pt
+*.pth
+*.parquet
+*.psv
+results/**/policies/*.npz
+results/**/evaluation/reference_*.npz
+results/**/evaluation/runs/
+
+# environment / caches
+.venv/
+venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.export_manifest.txt
