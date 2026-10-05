@@ -29,6 +29,11 @@
 - **Simulator (method validation only):** the τ frontier of D is monotone in every dataset; WDR overstates
   D's benefit by 0.4–2.1 pp because of clinician-model error, and its CIs cover the truth in ≤ 20 % of
   datasets; the certificate's power depends on η (η = 0.01: 50–80 %; η = 0.02: ≤ 10 %; η = 0.05: 0 %).
+- **Cross-fitted certification (Amendment 2, pre-registered):** with 6,074 certification stays, 0 of 10
+  pairs certified; the guard blocked the selected non-deferring candidate in 10 / 10.
+- **The clinician model is the bottleneck (Corollary 6, inverted guard):** with 95 % confidence its
+  per-decision error is ≥ 0.070–0.080 on the doses a non-deferring policy favours; no Amendment 3
+  certificate (robustness values ≤ 0.055) is robust to it.
 - **Propositions 2–3 (proved, tabular CQL evaluation):** B attains the CQL lower bound with average
   instead of worst-case caution; C keeps the bound and concentrates pessimism on far-from-practice doses.
 
@@ -40,8 +45,9 @@
 - "Contribution A / B / C improves the policy": WDR CIs ±15–25 pp; FQE differences within noise.
 - "FQE prefers doing nothing": the run-2 single-seed result (−4.4 pp) did not survive 5 seeds.
 - Rankings of the deterministic baselines by WIS/WDR — ESS 1–5.
-- "Certified improvement over clinicians": nothing has been certified (cross-fitted analysis,
-  Amendment 2, still running).
+- "Certified improvement over clinicians": nothing has been certified in any pre-registered analysis;
+  the 18 Amendment 3 certificates (post hoc) are not robust to the clinician-model error the data
+  establish, and the one that passes a local check (1 of 10 pairs) is what chance produces at δ = 0.05.
 - The frontier points whose CIs exclude 0 (τ = 30 and τ = 2 on MIMIC-IV) as evidence of benefit: in the
   simulator WDR overstates D's benefit by 0.4–1.4 pp in exactly this range.
 - The size of a certified bound when η is below the clinician model's true error: in the simulator 3 of
