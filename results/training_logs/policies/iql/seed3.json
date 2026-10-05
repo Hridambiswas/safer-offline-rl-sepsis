@@ -1,0 +1,8 @@
+{
+  "method": "iql",
+  "label": "Discrete IQL (Kostrikov 2022)",
+  "seed": 3,
+  "kappa": 0.0,
+  "delta": null,
+  "minutes": 4.59
+}
