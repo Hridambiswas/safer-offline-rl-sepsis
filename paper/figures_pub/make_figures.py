@@ -325,7 +325,6 @@ def fig5():
 # ------------------------------------------------------------------ fig 6: certified bounds
 def fig6():
     vp = RES / "certification" / "frontier.csv"
-    cf = RES / "crossfit" / "certificates.csv"
     if not vp.exists():
         return
     fig, axes = plt.subplots(1, 2, figsize=(DOUBLE, 2.2))
@@ -346,19 +345,34 @@ def fig6():
     ax.set_title("(a) validation half B (1,519 stays, η = 0.05)", loc="left")
     ax.legend(fontsize=6)
     ax = axes[1]
-    if cf.exists():
-        c = pd.read_csv(cf)
-        for i, (eta, gg) in enumerate(c.groupby("eta")):
-            ax.scatter(np.full(len(gg), i) + np.linspace(-0.15, 0.15, len(gg)),
-                       gg["mortality_change_ub_pp"], color=CAT[i], s=14,
-                       facecolor=[CAT[i] if v else "none" for v in gg["certified"]])
-        ax.set_xticks(range(c["eta"].nunique()))
-        ax.set_xticklabels([f"η = {e:g}" for e in sorted(c["eta"].unique())])
-        ax.axhline(0, color=INK2, lw=0.6)
-        ax.set_ylabel("certified bound on Δ mortality (pp)")
-        ax.set_title("(b) cross-fitted (≈ 6,000 stays per certificate)", loc="left")
-        ax.text(0.99, 0.02, "filled: certified", transform=ax.transAxes, ha="right", fontsize=6,
-                color=INK2)
+    gp = RES / "crossfit_diagnostic" / "guard_inversion.csv"
+    if gp.exists():
+        g = pd.read_csv(gp)
+        lo, hi = g["eta_L_prereg"].min(), g["eta_L_prereg"].max()
+        ax.axhspan(lo, hi, color=CAT[1], alpha=0.18, lw=0)
+        ax.text(2.45, (lo + hi) / 2, "clinician-model error\nestablished by the data\n"
+                f"($\\eta_L$ = {lo:.3f}–{hi:.3f}, 95 %)", ha="right", va="center", fontsize=6, color=INK)
+        c3 = g[(g["amendment"].astype(str) == "3") & g["certified"]]
+        etas = [0.01, 0.02, 0.05]
+        for i, eta in enumerate(etas):
+            gg = c3[np.isclose(c3["eta"], eta)].sort_values(["fold", "seed"])
+            x = i + np.linspace(-0.18, 0.18, max(len(gg), 1))[:len(gg)]
+            deferring = (gg["changed_per_stay"] < 1).to_numpy()
+            ax.scatter(x[~deferring], gg["eta_star"][~deferring], s=16, color=CAT[0], zorder=3,
+                       label="policy changes ≈ every decision" if i == 0 else None)
+            ax.scatter(x[deferring], gg["eta_star"][deferring], s=22, marker="D", color=CAT[2], zorder=3,
+                       label="policy defers 95 % of decisions" if i == 1 else None)
+            ax.plot([i - 0.3, i + 0.3], [eta, eta], color=INK2, lw=0.7, ls=":")
+        ax.set_xticks(range(len(etas)))
+        ax.set_xticklabels([f"η = {e:g}" + (" (primary)" if e == 0.02 else "") for e in etas])
+        ax.set_xlim(-0.5, len(etas) - 0.5)
+        ax.set_ylim(0, max(0.09, hi + 0.008))
+        ax.set_ylabel("robustness value η* of the certificate")
+        ax.set_title("(b) cross-fitted certificates (Amendment 3) vs model error", loc="left")
+        ax.legend(loc="upper left", bbox_to_anchor=(0.0, 0.76), fontsize=6, handletextpad=0.3,
+                  title="certificates", title_fontsize=6)
+        ax.text(0.01, 0.02, "dotted: η used; Amendment 2 certified 0 / 10 (guard blocked all)",
+                transform=ax.transAxes, fontsize=6, color=INK2)
     else:
         ax.axis("off")
     fig.tight_layout(w_pad=1.5)
