@@ -1,0 +1,60 @@
+\section{Introduction}
+\label{sec:intro}
+
+\IEEEPARstart{S}{epsis} is a leading cause of death in intensive care, and two of its most frequent and
+most debated interventions are intravenous fluids and vasopressors. Doses are adjusted every few hours
+under uncertainty, practice varies widely between clinicians and hospitals, and randomised trials can
+compare only a few fixed strategies. Learning individualised dosing policies from the electronic health
+records of past patients is therefore attractive, and since the AI Clinician~\cite{komorowski2018artificial}
+and deep RL for sepsis~\cite{raghu2017deep} a long line of work has trained offline RL policies on MIMIC
+and reported that they would reduce mortality
+\cite{wu2023value,kaushik2022conservative,tang2022leveraging,rahman2024empowering,gao2025stable,perezroig2026offline}.
+
+These estimates are fragile. A policy learned from observational data can only be evaluated off-policy,
+by reweighting the outcomes of patients whose recorded treatment happens to agree with it. When a learned
+policy departs from practice at many decisions, the importance weights explode and the estimate rests on
+very few patients~\cite{gottesman2019guidelines,jeter2019does,luo2024reinforcement}. In our evaluation on
+MIMIC-IV, sixteen learned policies, including the methods of
+\cite{raghu2017deep,komorowski2018artificial,kaushik2022conservative,tang2022leveraging} and conservative
+learners such as CQL~\cite{kumar2020conservative}, BCQ, IQL and SPIBB, retain an effective sample size of
+at most 26 patients (of 6{,}073 MIMIC-IV test and 7{,}917 eICU patients), and their 95\,\% confidence
+intervals are 12 to 55 percentage points wide.
+Conservatism in the learner reduces out-of-distribution actions but does not, by itself, produce an
+estimate that a clinician could trust.
+
+We take the opposite route: instead of learning a policy and hoping its estimate is reliable, we
+restrict the policy so that a reliable statement \emph{can} be made, and we make that statement a
+theorem. The policy changes the clinicians' dose only in states that the data cover well and where a
+pessimistic ensemble advantage is positive, and then only by reweighting the clinicians' own dose
+distribution; everywhere else it defers to the clinician. Because it changes few decisions, its
+importance weights are provably bounded, and a confidence bound computed on held-out patients can
+certify that it is not worse than current practice. If the bound does not certify, the method returns
+the clinicians' policy. The worst case of the method is current practice.
+
+\textbf{Contributions.}
+\begin{enumerate}
+\item \emph{Certified deferral with a non-inferiority theorem} (Section~\ref{sec:method-d}). We prove that
+the deployed policy is worse than the clinicians' with probability at most $\delta$ for any selection
+rule (Theorem~\ref{thm:cert}); that the guarantee remains valid when the clinician model has a
+per-decision error up to $\eta$ (Theorem~\ref{thm:robust}); and that the tolerated error grows as the
+policy changes fewer decisions (Corollary~\ref{cor:robustness}). A data-driven guard detects violations of
+the behaviour-model assumption.
+\item \emph{Proofs for two conservative-learning components} (Section~\ref{sec:method-bc}): a
+coverage-adaptive conservatism weight $\alpha(s)$ attains the pointwise lower bound of conservative
+Q-learning with average instead of worst-case pessimism (Proposition~\ref{prop:alpha}), and a
+dose-distance-aware regulariser retains the bound while concentrating pessimism on doses far from
+practice (Proposition~\ref{prop:dose}).
+\item \emph{A pre-registered evaluation on two databases} (Sections~\ref{sec:setup}--\ref{sec:results}):
+MIMIC-IV v3.1 for development and eICU-CRD v2.0 for external validation, sixteen learned policies, a
+deviation--benefit frontier that maps how much improvement the data can support at each distance from
+practice, and certification analyses whose protocol was committed before they were run, including one
+attempt that failed and is reported.
+\item \emph{A controlled-simulator validation} (Section~\ref{sec:sim}) in which every policy's true
+mortality is known: the frontier is faithful, off-policy confidence intervals are over-confident under
+behaviour-model error, and the certificate never deployed a worse policy.
+\end{enumerate}
+
+The result on real data is deliberately modest: with the amount of certification data available, no
+improvement over the clinicians could be certified, and the method deployed current practice. We argue
+that this is the correct answer for the evidence at hand, and that a method which can say so is more
+useful at the bedside than one that always reports an improvement.
