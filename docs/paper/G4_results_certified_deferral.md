@@ -58,3 +58,38 @@ FQE re-fit noise of a numerically perturbed copy of the same policy.
    natural next step.
 4. **The negative attempt is itself a contribution:** without deferral, a certificate built on an
    estimated behaviour policy can be gamed by selection; Theorem 2 and the guard prevent it.
+
+## Amendment 2 — cross-fitted certification (confirmatory; run 2026-10-05)
+
+Plan: [Amendment 2](analysis_plan_G4.md) (committed before the run); code: `pipeline/s14_crossfit.py`.
+Two patient folds of the 24,295 MIMIC-IV development stays; for each fold, encoder, clinician model,
+coverage, dead-end network and the "+ A + B + C" ensemble (seeds 0–4) fitted on the other fold (10,934
++ 1,214 stays); 216 candidates; selection on half A, one certificate on half B (≈ 6,074 stays — 4 × the
+1,519 of attempt 2).
+
+**C1 — certificates: 0 of 10 (fold, seed) pairs certified, at every η.**
+
+| η | certified | A2 guard fired | selected candidate (all 10 pairs) | changed decisions / stay | raw bound on Δ mortality |
+|---|---|---|---|---|---|
+| 0.01 | 0 / 10 | 10 / 10 | τ = 1, n_min = 0, margin = 0, κ = 0, δ_D = 0.8, c = 50 | 11.38 | −53 to −60 pp (impossible) |
+| 0.02 (primary) | 0 / 10 | 10 / 10 | same | 11.38 | −41 to −48 pp (impossible) |
+| 0.05 | 0 / 10 | 10 / 10 | same | 11.38 | −12 to −19 pp (impossible) |
+
+Selection on half A picked, in every pair, the candidate that never defers. Its weights are inflated by
+the clinician model's error, so its half-A bound was the largest — the failure mode of attempt 1. On half B
+the A2 guard rejected it at every η: the 95 % lower bound of E[min(ŵ (1+η)^−K, c)] was 1.60–1.67 at
+η = 0.02 (it must be ≤ 1 under a correct clinician model), which implies a per-decision inflation of at
+least 6–7 % for the doses this candidate favours — above every η in the protocol. Its robustness value
+(η* = 0.066–0.077) is about the same size: the whole apparent gain is explained by the clinician model's
+error, as Theorem 2 predicts. The clinician models here are fitted on 10,934 stays (half of attempt 2's
+21,258), which plausibly increases their error.
+
+**C2 / C3 — deployed policy.** No pair was certified, so all 10 deployed policies are the clinicians'
+policy; Δ mortality is exactly 0 on MIMIC-IV test, eICU (57 hospitals) and eICU (all hospitals) —
+non-inferior, not superior, by construction.
+
+**Reading.** With four times more certification data the certificate still cannot be fooled: the guard
+blocked an invalid selection in 10 of 10 cases. But the pre-registered selection rule never offered the
+certificate a candidate that the guard would accept, so Amendment 2 says nothing about whether a
+*deferring* candidate could be certified with ≈ 6,000 stays. That question is Amendment 3 (guard applied
+during selection; post hoc, registered before it was run).
