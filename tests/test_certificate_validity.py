@@ -114,6 +114,38 @@ def main(n_data=200, n_traj=3000, delta=0.05):
         assert wrong / n_data <= delta, f"{method}: certificate violated its guarantee"
     print("✓ certificate is valid on this MDP (both bounds)")
 
+    # ---------- Theorem 2: a MISSPECIFIED clinician model (uniform floor, as on MIMIC-IV) ----------
+    floor = 2e-3
+    pi_hat = (1 - A_N * floor) * PI_B + floor                    # π̂_b ≠ π_b; π_b ≤ (1+η) π̂_b
+    eta = float(np.max(PI_B / pi_hat) - 1)
+    print(f"misspecified clinician model: max π_b/π̂_b − 1 = η = {eta:.4f}")
+    # candidates built from π̂_b (as in practice), changing decisions only in state 3
+    cands_hat = {}
+    for kind, sc in (("good", q_b), ("bad", -q_b)):
+        for t in (0.5, 2.0):
+            pi = pi_hat.copy()
+            pi[3] = anchored(sc, t)[3]
+            cands_hat[f"{kind}_defer1_tau{t}"] = pi
+    true_gain_hat = {k: true_value(pp) - v_b for k, pp in cands_hat.items()}
+    for use_eta in (0.0, eta):
+        wrong = certified = 0
+        for rep in range(n_data):
+            d = simulate(n_traj, np.random.default_rng(500 + rep))
+            K = {k: ((d["s"] == 3) & (d["valid"] > 0)).sum(1) for k in cands_hat}
+            from rlsepsis.eval.certify import select_and_certify_weights, trajectory_weights
+            from rlsepsis.eval.ope import returns
+            W = {k: trajectory_weights(pp[d["s"]], pi_hat[d["s"]], d) for k, pp in cands_hat.items()}
+            out = select_and_certify_weights(W, returns(d, 1.0), delta=delta, split_seed=rep,
+                                             changed=K, eta=use_eta)
+            if out["certified"]:
+                certified += 1
+                wrong += true_gain_hat[out["selected"]] < 0
+        print(f"[η = {use_eta:.4f}] certified {certified}/{n_data}, certified-but-worse "
+              f"{wrong / n_data:.1%} (must be ≤ {delta:.0%})")
+        if use_eta > 0:
+            assert wrong / n_data <= delta, "robust certificate violated its guarantee"
+    print("✓ Theorem 2: the η-robust certificate stays valid under a misspecified clinician model")
+
 
 if __name__ == "__main__":
     main()
