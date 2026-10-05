@@ -51,23 +51,21 @@ with a High-Confidence Guarantee of Never Being Worse than Clinicians}
 
 \begin{abstract}
 Offline reinforcement learning (RL) for sepsis treatment has repeatedly reported large estimated mortality
-reductions, but the estimates rest on importance weights whose effective sample size collapses to a
-handful of patients. We propose \emph{certified deferral}: a behaviour-anchored policy that changes the
-clinicians' dose only in well-covered states where a pessimistic ensemble advantage is positive, defers to
-the clinician elsewhere, and is deployed only if a held-out confidence bound certifies that it is not
-worse. We prove that the deployed policy is worse than current practice with probability at most
-$\delta$ (Theorem~1), that the guarantee survives a per-decision error $\eta$ of the estimated clinician
-model (Theorem~2), and that deferral is what makes the certificate robust; we also prove lower-bound
-properties of a coverage-adaptive conservatism weight and of a dose-distance-aware conservative
-Q-learning regulariser. On MIMIC-IV (30{,}368 ICU stays) with external validation on eICU (17{,}489
-stays), sixteen learned policies, including eight baselines, retain at most 26 effective
-patients and none is distinguishable from the clinicians. Certified deferral at fixed temperatures traces
-a deviation--benefit frontier that stays estimable with thousands of effective patients. In a
-pre-registered analysis no improvement could be certified with 1{,}518 certification stays, so the method
-deployed the clinicians' policy (MIMIC-IV test: $+0.02$\pp\ [$-0.31$, $+0.37$]; eICU: $+0.13$\pp\
-[$-0.19$, $+0.44$]). In a simulator with known ground truth the certificate never deployed a worse
-policy (0 of 27 certificates), whereas off-policy confidence intervals covered the truth in at most
-20\,\% of datasets. \pending{Cross-fitted certification (Amendment~2): result to be inserted.}
+reductions that rest on a handful of effectively weighted patients. We propose \emph{certified deferral}:
+a policy that reweights the clinicians' dose only in well-covered states with a positive pessimistic
+advantage, defers to the clinician elsewhere, and is deployed only if a held-out confidence bound
+certifies it. We prove that the deployed policy is worse than current practice with probability at most
+$\delta$, also when the clinician model errs by up to $\eta$ per decision, and give a data-driven lower
+bound on that error; we also prove lower-bound properties of a coverage-adaptive and a dose-aware
+conservative Q-learning regulariser. On MIMIC-IV (30{,}368 ICU stays) with external validation on eICU
+(17{,}489 stays), sixteen learned policies retain at most 26 effective patients and none is
+distinguishable from the clinicians; certified deferral traces a deviation--benefit frontier that remains
+estimable with thousands. In pre-registered analyses no improvement could be certified, with 1{,}519 or,
+by cross-fitting, 6{,}074 certification stays, and the method deployed the clinicians' policy
+(non-inferior on MIMIC-IV and eICU). Inverting the certificate's guard shows that the clinician model errs
+by at least 7\,\% per decision, more than any certificate tolerates. In a simulator with known ground
+truth the certificate never deployed a worse policy (0 of 27), whereas off-policy confidence intervals
+covered the truth in at most 20\,\% of datasets.
 \end{abstract}
 
 \begin{IEEEkeywords}
