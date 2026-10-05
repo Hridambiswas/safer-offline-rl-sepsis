@@ -247,6 +247,41 @@ def main():
         plt.savefig(fig / f"frontier_{split}.png", dpi=200)
         plt.close()
 
+    # ---------------- Contribution D: high-confidence certificate (Theorem 1, s12) ----------
+    cp_ = res / "certification" / "certificates.csv"
+    if cp_.exists():
+        ce = pd.read_csv(cp_).sort_values("seed")
+        ctab = pd.DataFrame({
+            "seed": ce["seed"], "τ": ce["tau"], "n_min": ce["n_min"], "κ": ce["kappa"],
+            "δ (dead-end)": ce["delta"], "truncation c": ce["c"],
+            "certified bound: Δ mortality ≤ (pp)": ce["mortality_change_ub_pp"].round(2),
+            "certified": ce["certified"].map({True: "yes", False: "no → clinicians"}),
+            **{f"deferred ({s})": ce[f"defer_rate_{s}"].round(3) for s in ("test", "eicu")
+               if f"defer_rate_{s}" in ce}})
+        ctab.to_csv(ptab / "table_certificates.csv", index=False)
+        conf = 1 - float(ce["conf_delta"].iloc[0])
+        report += ["## Contribution D — high-confidence certificate (Theorem 1)", "",
+                   f"Per seed: candidates (τ × n_min × κ × δ, {int(ce['n_candidates'].iloc[0])} in "
+                   f"total) selected on half A of the validation split ({int(ce['n_A'].iloc[0]):,} "
+                   f"stays), one {conf:.0%} lower bound on the improvement over the clinicians on "
+                   f"half B ({int(ce['n_B'].iloc[0]):,} stays, {ce['bound'].iloc[0]} bound). A seed is "
+                   "certified when the bound is ≥ 0 (guaranteed non-inferior); otherwise the "
+                   "clinicians' policy is deployed. Pre-registered: docs/paper/analysis_plan_G4.md.", "",
+                   ctab.to_markdown(index=False), ""]
+        frp = res / "certification" / "frontier.csv"
+        if frp.exists():
+            fr = pd.read_csv(frp)
+            ftab = fr.groupby("tau").agg(
+                **{"certified bound, mean (pp)": ("mortality_change_ub_pp", "mean"),
+                   "best seed (pp)": ("mortality_change_ub_pp", "min"),
+                   "worst seed (pp)": ("mortality_change_ub_pp", "max"),
+                   "trajectories changed": ("share_trajectories_changed", "mean")}).round(3)
+            ftab.to_csv(ptab / "table_certified_frontier.csv")
+            report += ["### Certified frontier (validation half B; descriptive)", "",
+                       "For each τ, the half-B bound of the candidate chosen on half A within that τ "
+                       "(upper bound on the mortality change; < 0 = guaranteed reduction). Only the "
+                       "overall selection above is a certificate.", "", ftab.to_markdown(), ""]
+
     # ---------------- Contribution A: mechanism (vasopressor starts under Eq. 1 vs Eq. 5) ----
     d = load_split(cfg, "test")
     valid = d["valid"] > 0
