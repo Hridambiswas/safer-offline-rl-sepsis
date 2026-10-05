@@ -38,27 +38,30 @@ but it behaves almost like the clinician model. Contributions A–C show no meas
 report: [results/run1_2026-10-02/REPORT.md](results/run1_2026-10-02/REPORT.md); what can and cannot be
 claimed: [docs/paper/claims_supported_by_results.md](docs/paper/claims_supported_by_results.md).
 
-## Run 2 (2026-10-05): upgraded evaluation
+## Current results (run 3, 2026-10-05): honest confidence intervals
 
-Δ against the clinicians' policy under the **same** estimator, ESS flags, a deviation–benefit frontier
-for D and subgroup CIs ([docs/methods](docs/methods); report:
-[results/run2_2026-10-05/REPORT.md](results/run2_2026-10-05/REPORT.md)).
+Run 2 compared every method with the clinicians' policy under the **same** estimator, added ESS flags,
+a deviation–benefit frontier for D and subgroup CIs. It also showed that re-fitting FQE moves the
+estimates as much as the effects themselves. Run 3 therefore re-fits the clinician reference with
+every seed and reports **95 % CIs that combine patient resampling with the spread between seeds**
+(FQE re-fits and training randomness); in simulation they keep 95–97 % coverage where the old
+intervals fell to 67 % ([decision 0011](docs/decisions/0011-fqe-refit-noise.md),
+[test](tests/test_combine_seeds_coverage.py)).
 
-| Ours (final) | MIMIC-IV test | eICU (quality-filtered) | eICU (all hospitals) |
+| Ours (final) vs clinicians | MIMIC-IV test | eICU (quality-filtered) | eICU (all hospitals) |
 |---|---|---|---|
-| Δ mortality, WDR [95 % CI] | −0.65 pp [−1.39, +0.03] | **−0.61 pp [−1.09, −0.14]** | −0.41 pp [−1.02, +0.08] |
-| P(better than clinicians) | 0.79 | 0.82 | 0.66 |
+| Δ mortality, WDR [95 % CI] | -0.70 [-1.55, +0.17] pp | -0.72 [-1.66, +0.22] pp | -0.59 [-1.72, +0.56] pp |
+| P(better than clinicians) | 0.95 | 0.95 | 0.88 |
 | ESS | 1,047 | 2,673 | 7,101 |
+| spread between seeds / patient sampling (sd, pp) | 0.65 / 0.17 | 0.74 / 0.10 | 0.87 / 0.20 |
 
-**Deviation–benefit frontier (goal G4):** moving 4–6 % of the clinicians' dosing probability (τ = 3 → 2)
-keeps ESS in the hundreds and gives larger estimated benefits on eICU (τ = 3: −1.37 [−2.62, −0.39];
-τ = 2: −4.91 [−8.61, −0.44]); beyond ~10 % (τ ≤ 1) the evidence runs out (ESS 3–45). On MIMIC-IV test
-the same band gives −0.6 to −0.8 pp with CIs touching 0.
-
-**Caveat found by run 2:** re-fitting FQE on the *same* policy moves WDR by 0.4–0.5 pp and FQE by up to
-1 pp — as large as the effects above — and the bootstrap CIs do not include this. Until the CIs include
-FQE re-fit variability, none of these effects is claimed
-([decision 0011](docs/decisions/0011-fqe-refit-noise.md)).
+**Honest reading.** The final method points the same way in both databases (about −0.6 to −0.7 pp,
+P(better) ≈ 0.95) and is safe (ESS > 1,000, OOD and extreme-dose rates equal to the clinicians'), but
+no interval excludes 0. The re-fit noise between seeds is 4–8 × larger than patient sampling, so the
+run-2 eICU result (−0.61 [−1.09, −0.14]) does not survive. Subgroups point the same way (31 of 32), with
+one CI excluding 0 — what chance alone produces. Full report:
+[results/run3_2026-10-05/REPORT.md](results/run3_2026-10-05/REPORT.md); what can be claimed:
+[docs/paper/claims_supported_by_results.md](docs/paper/claims_supported_by_results.md).
 
 ## Roadmap to TNNLS — primary goals
 1. **G1** Certified deferral as a theorem: a high-probability guarantee of never being worse than the clinicians.
@@ -75,6 +78,7 @@ Details and the readiness assessment: [docs/paper/](docs/paper).
 ├── run_pipeline.py                runs / resumes the pipeline (--check, --smoke, --from)
 ├── START_PIPELINE.bat             double-click runner (Windows)
 ├── pipeline/                      s01 download … s11 audits (one script per step)
+├── tests/                         coverage test of the confidence intervals
 ├── src/rlsepsis/
 │   ├── data/                      MIMIC-IV and eICU extraction, 4-h windows, preprocessing
 │   ├── models/                    GRU encoder, Q-networks, clinician model, coverage
@@ -96,6 +100,8 @@ Details and the readiness assessment: [docs/paper/](docs/paper).
 └── results/
     ├── cohort/                    Table 1, dose bins, rewards, hospital filter (aggregate)
     ├── run1_2026-10-02/           report, tables, figures, OPE, TOPSIS/SMAA, concordance, audits
+    ├── run2_2026-10-05/           same-estimator Δ, ESS flags, τ frontier, subgroup CIs
+    ├── run3_2026-10-05/           run 2 with seed-combined (honest) CIs — current results
     └── training_logs/             per method and seed: validation curves and selected settings
 ```
 
