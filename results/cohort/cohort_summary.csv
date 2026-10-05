@@ -1,0 +1,3 @@
+source,candidate stays (suspected infection),Sepsis-3 cohort (stays),patients,4-h steps,mean steps / stay,mortality,minutes
+mimic,42435,30368,30368,346705,11.4,0.27,10.6
+eicu,25268,17489,17489,196658,11.2,0.212,5.5
