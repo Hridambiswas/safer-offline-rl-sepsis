@@ -1,0 +1,21 @@
+# RL Sepsis Treatment — Python 3.13
+# GPU build of PyTorch (CUDA 13.2):
+#   pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cu132
+
+torch==2.13.0
+numpy==2.5.2
+pandas==3.0.5
+scipy==1.18.1
+scikit-learn==1.9.0
+statsmodels
+matplotlib==3.11.1
+seaborn==0.13.2
+tqdm==4.70.0
+pyyaml
+requests
+tabulate
+
+# Notebooks
+jupyterlab==4.6.3
+ipykernel==7.3.0
+nbconvert==7.17.1
