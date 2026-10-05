@@ -1,0 +1,97 @@
+{
+  "fold": 2,
+  "seed": 0,
+  "certificates": {
+    "0.01": {
+      "eta": 0.01,
+      "selected": "tau=1|n_min=0|margin=0.0000|kappa=0|delta=0.8",
+      "params": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.8
+      ],
+      "c": 50,
+      "certified": false,
+      "lb_value": 16.825529344459937,
+      "mortality_change_ub_pp": -56.08509781486646,
+      "a2_guard": 1.8223247417154198,
+      "robustness_eta": 0.07229855377227068,
+      "changed_per_stay": 11.380885742509054,
+      "n_A": 6074,
+      "n_B": 6074
+    },
+    "0.02": {
+      "eta": 0.02,
+      "selected": "tau=1|n_min=0|margin=0.0000|kappa=0|delta=0.8",
+      "params": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.8
+      ],
+      "c": 50,
+      "certified": false,
+      "lb_value": 13.33185428095021,
+      "mortality_change_ub_pp": -44.439514269834035,
+      "a2_guard": 1.6572892759540991,
+      "robustness_eta": 0.07229855377227068,
+      "changed_per_stay": 11.380885742509054,
+      "n_A": 6074,
+      "n_B": 6074
+    },
+    "0.05": {
+      "eta": 0.05,
+      "selected": "tau=1|n_min=0|margin=0.0000|kappa=0|delta=0.8",
+      "params": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.8
+      ],
+      "c": 50,
+      "certified": false,
+      "lb_value": 4.837770286230807,
+      "mortality_change_ub_pp": -16.12590095410269,
+      "a2_guard": 1.255367451130951,
+      "robustness_eta": 0.07229855377227068,
+      "changed_per_stay": 11.380885742509054,
+      "n_A": 6074,
+      "n_B": 6074
+    }
+  },
+  "deployed_certified": false,
+  "evaluation": {
+    "test": {
+      "rWDR": 0.0,
+      "rFQE": 0.0,
+      "dWDR": 0.15256655896394555,
+      "ESS": 6073.0,
+      "N": 6073,
+      "Observed": 6.888687633788901,
+      "defer_rate": 1.0
+    },
+    "eicu": {
+      "rWDR": 0.0,
+      "rFQE": 0.0,
+      "dWDR": -0.13794721505533936,
+      "ESS": 7917.0,
+      "N": 7917,
+      "Observed": 8.539219401288367,
+      "defer_rate": 1.0
+    },
+    "eicu_all": {
+      "rWDR": 0.0,
+      "rFQE": 0.0,
+      "dWDR": -0.12091880126832244,
+      "ESS": 17489.0,
+      "N": 17489,
+      "Observed": 8.653153410715307,
+      "defer_rate": 1.0
+    }
+  },
+  "minutes": 18.4
+}
