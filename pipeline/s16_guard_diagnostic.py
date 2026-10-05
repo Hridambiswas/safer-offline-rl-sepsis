@@ -3,9 +3,9 @@ Step 16 — How wrong is the clinician model? Inverting the A2 guard (diagnostic
 
 Theorem 2 needs A2(η): π_b(a|s) ≤ (1 + η) π̂_b(a|s) for every state and dose. For any fixed candidate and
 truncation c, A2(η) implies E[min(ŵ (1+η)^−K, c)] ≤ 1, so a 95 % lower bound above 1 rejects A2(η) for
-that fold's clinician model (one model per fold, shared by all candidates and seeds). The bound is
-non-increasing in η, so inverting it gives η_L = the smallest η the data do not reject: a 95 % lower
-confidence bound on the clinician model's per-decision error.
+that fold's clinician model (one model per fold, shared by all candidates and seeds). Inverting it over a
+grid of η gives η_L = the first grid value the data do not reject: a 95 % lower confidence bound on the
+clinician model's per-decision error, up to the grid resolution (0.0025).
 
 The test is the one Amendment 2 pre-registered and reported — its selected candidate (chosen on half A)
 and truncation c, evaluated on half B — inverted over a grid of η. A certificate is meaningful only if
@@ -99,6 +99,11 @@ def main():
     D = D.join(pre, on=["fold", "seed"])
     D["fold_eta_L"] = D["fold"].map(D.groupby("fold")["eta_L_prereg"].min())   # most conservative per fold
     D["certificate_survives"] = D["certified"] & (D["eta_star"] > D["fold_eta_L"])
+    # post hoc addition (after the first run of this step): Theorem 2's proof uses A2(η) only on the
+    # decisions a candidate changes, so the local check compares η* with the candidate's OWN guard,
+    # inverted at its own c and at c = 50 (the larger of the two, i.e. conservative)
+    D["eta_L_local"] = D[["eta_L_own_c", "eta_L_c50"]].max(axis=1)
+    D["survives_local"] = D["certified"] & (D["eta_star"] > D["eta_L_local"])
     D.to_csv(out / "guard_inversion.csv", index=False)
     lines = ["# Inverting the A2 guard: how wrong is each fold's clinician model? (diagnostic)", "",
              "η_L: smallest η at which the pre-registered guard of Amendment 2 (its selected candidate and "
@@ -109,10 +114,12 @@ def main():
              D[D["amendment"] == "2"].groupby(["fold", "seed"])["eta_L_prereg"].first()
              .to_frame().to_markdown(), "",
              "## Every certificate vs η_L", "",
-             D[D["certified"]][["fold", "seed", "amendment", "eta", "selected", "c", "bound_pp", "eta_star",
-                                "fold_eta_L", "certificate_survives"]].round(4).to_markdown(index=False), "",
-             f"Certificates issued: {int(D['certified'].sum())}; surviving the η_L check: "
-             f"{int(D['certificate_survives'].sum())}."]
+             D[D["certified"]][["fold", "seed", "amendment", "eta", "selected", "changed_per_stay", "c",
+                                "bound_pp", "eta_star", "fold_eta_L", "certificate_survives", "eta_L_local",
+                                "survives_local"]].round(4).to_markdown(index=False), "",
+             f"Certificates issued: {int(D['certified'].sum())}; surviving the global η_L check: "
+             f"{int(D['certificate_survives'].sum())}; surviving the local check (post hoc: η* above the "
+             f"candidate's own inverted guard): {int(D['survives_local'].sum())}."]
     (out / "summary.md").write_text("\n".join(lines), encoding="utf-8")
     print("\n".join(lines))
 
