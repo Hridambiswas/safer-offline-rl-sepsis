@@ -182,14 +182,49 @@ four times more data and with $\eta = 0.02$ (sensitivity: 0.01, 0.05). The 24{,}
 split into two folds; for each fold, every model (encoder, clinician model, coverage, dead-end network,
 ensemble with seeds 0--4) is fitted on the other fold, 216 candidates are built, and the fold is divided
 into a selection and a certification half (about 6{,}000 stays). The deployed policy of each of the 10
-(fold, seed) pairs is evaluated once on MIMIC-IV test and eICU. \pending{Results C1--C3 and Fig.~6b to be
-inserted when the run completes.}
+(fold, seed) pairs is evaluated once on MIMIC-IV test and eICU.
+
+\emph{Result: nothing certified, and the guard explains why.} In all 10 pairs, selection on half
+$\mathcal{A}$ chose the candidate that never defers ($\tau = 1$, $n_{\min} = 0$, $m = 0$; 11.4 changed
+decisions per stay), whose raw bounds promised impossible mortality reductions of 41--48 pp at
+$\eta = 0.02$. On half $\mathcal{B}$ the guard rejected it in 10 of 10 pairs and at every $\eta$: the lower
+bound of $\E[\min(\hat w(1+\eta)^{-K}, c)]$ was 1.60--1.67 at $\eta = 0.02$, implying a per-decision error
+of the clinician model of at least 6--7\,\% on the doses this candidate favours, about equal to its
+robustness value (0.066--0.077). The whole apparent gain is the clinician model's error, as
+Theorem~\ref{thm:robust} predicts, and the method deployed the clinicians' policy in every pair
+(C2--C3: $\Delta = 0$ on MIMIC-IV test and eICU, non-inferior by construction). With four times more
+certification data the certificate could still not be fooled, but the registered selection rule never
+offered it a candidate the guard would accept.
+
+\textbf{Guard applied during selection (Amendment~3, post hoc).} Because Theorems~\ref{thm:cert}--\ref{thm:robust}
+hold for any selection rule on $\mathcal{A}$, Amendment~3 --- registered after seeing the fold-1 results of
+Amendment~2 and before it was run --- excludes during selection every (candidate, $c$) whose half-$\mathcal{A}$
+guard exceeds 1, and is otherwise identical (same folds, models, candidates and halves). It issued 18
+certificates (8, 7 and 3 of the 10 pairs at $\eta = 0.01$, 0.02 and 0.05). At the primary $\eta = 0.02$,
+six were for candidates that never defer (bounds $-1.7$ to $-3.6$ pp, truncation $c = 5$--10, where the
+guard on $\mathcal{A}$ no longer fires) and one for a deferring candidate (0.53 changed decisions per
+stay; bound $-0.86$ pp). Evaluated once, the certified policies rest on 2--328 effective patients on
+MIMIC-IV test (six of seven below 50) and 1--61 on eICU; combined over the 10 pairs the deployed policies
+are \emph{not} non-inferior on MIMIC-IV test (WDR $+3.49$ pp [$-5.60$, $+9.74$]).
+
+\textbf{How wrong is the clinician model?} Inverting the pre-registered guard of Amendment~2
+(Corollary~\ref{cor:invert}) gives $\eta_L = 0.070$--0.080 in the 10 pairs: with 95\,\% confidence, the
+clinician models err by at least 7\,\% per decision on the doses a non-deferring policy favours. Every one of
+the 18 certificates of Amendment~3 has a robustness value $\eta^\star \le 0.055$, below $\eta_L$
+(Fig.~\ref{fig:cert}b): none survives, and their bounds measure the clinician model's error rather than a
+treatment effect. Under the local assumption of Remark~\ref{rem:local} (a post hoc check), one certificate
+survives --- the deferring candidate, whose own guard rejects only $\eta < 0.0025$ against $\eta^\star =
+0.047$ --- but one local survivor in 10 pairs at $\delta = 0.05$ is what chance alone produces, and its
+held-out estimate rests on 10 effective patients. Across all pre-registered analyses, no improvement over
+the clinicians is certified.
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{fig6_certificates}
 \caption{Certified upper bounds on the mortality change (negative = certified benefit). (a) Pre-registered
-attempt 2, half $\mathcal{B}$ of validation, per temperature (grey: seeds). (b) Cross-fitted certificates
-(Amendment~2) by robustness level; filled: certified.}
+attempt 2, half $\mathcal{B}$ of validation, per temperature (grey: seeds). (b) Robustness values $\eta^\star$ of the
+18 cross-fitted certificates of Amendment~3 against the clinician model's per-decision error that the data
+establish ($\eta_L$, 95\,\% lower bound from the inverted guard, band): no certificate is robust to it.
+Amendment~2 certified nothing (the guard blocked 10 of 10 selections).}
 \label{fig:cert}
 \end{figure*}
