@@ -51,8 +51,8 @@ SPLITS = {"test": "MIMIC-IV test", "eicu": "eICU-CRD (external, quality-filtered
           "eicu_all": "eICU-CRD (external, all hospitals)"}
 BOOT_SEED = {"test": 11, "eicu": 12, "eicu_all": 13}       # shared by all methods -> paired
 EICU_ALL_METHODS = {"clinicians", "bc", "ddqn", "ai_clinician", "cql_spec", "spibb",
-                    "ours_ABC_DE", "ours_full"}
-SUBGROUP_CI_METHODS = {"ours_full", "ours_ABC_DE", "spibb", "cql_spec", "clinicians"}
+                    "ours_ABC_DE", "ours_full", "ours_cert"}
+SUBGROUP_CI_METHODS = {"ours_full", "ours_cert", "ours_ABC_DE", "spibb", "cql_spec", "clinicians"}
 SINGLE_POLICY = ("naive", "clinician", "bc")      # one policy; evaluated under every FQE seed
 DELTAS = [f"{p}{k}" for p in ("d", "r") for k in ("WIS", "FQE", "WDR")]
 ESTIMATORS = ("WIS", "FQE", "WDR")
