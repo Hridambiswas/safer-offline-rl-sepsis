@@ -1,0 +1,115 @@
+{
+  "fold": 2,
+  "seed": 4,
+  "certificates": {
+    "0.01": {
+      "eta": 0.01,
+      "c_guard": 50.0,
+      "n_eligible": 216,
+      "n_candidates": 216,
+      "n_A": 6074,
+      "n_B": 6074,
+      "selected": "tau=1|n_min=0|margin=0.0000|kappa=1|delta=0.8",
+      "c": 50,
+      "lb_A": 0.017962661986530293,
+      "lb_value": -1.982952698454028,
+      "mortality_change_ub_pp": 6.609842328180093,
+      "certified": false,
+      "guard_B": 0.9321712070232024,
+      "robustness_eta": 0.0013042585924267769,
+      "eta_L_B": 0.005,
+      "changed_per_stay": 11.425831412578201,
+      "params": [
+        1.0,
+        0.0,
+        0.0,
+        1.0,
+        0.8
+      ],
+      "a2_guard": 0.9321712070232024
+    },
+    "0.02": {
+      "eta": 0.02,
+      "c_guard": 50.0,
+      "n_eligible": 216,
+      "n_candidates": 216,
+      "n_A": 6074,
+      "n_B": 6074,
+      "selected": "tau=10|n_min=699|margin=1.7065|kappa=1|delta=0.5",
+      "c": 3,
+      "lb_A": -0.05754675727985159,
+      "lb_value": -0.058061396312041325,
+      "mortality_change_ub_pp": 0.19353798770680442,
+      "certified": false,
+      "guard_B": 0.9896588874653389,
+      "robustness_eta": 0.0,
+      "eta_L_B": 0.0,
+      "changed_per_stay": 0.04716825814948963,
+      "params": [
+        10.0,
+        699.0,
+        1.7065250873565674,
+        1.0,
+        0.5
+      ],
+      "a2_guard": 0.9896588874653389
+    },
+    "0.05": {
+      "eta": 0.05,
+      "c_guard": 50.0,
+      "n_eligible": 216,
+      "n_candidates": 216,
+      "n_A": 6074,
+      "n_B": 6074,
+      "selected": "tau=10|n_min=699|margin=1.7065|kappa=1|delta=0.5",
+      "c": 3,
+      "lb_A": -0.0970885584501957,
+      "lb_value": -0.09710784599519684,
+      "mortality_change_ub_pp": 0.32369281998398947,
+      "certified": false,
+      "guard_B": 0.988370536651928,
+      "robustness_eta": 0.0,
+      "eta_L_B": 0.0,
+      "changed_per_stay": 0.04716825814948963,
+      "params": [
+        10.0,
+        699.0,
+        1.7065250873565674,
+        1.0,
+        0.5
+      ],
+      "a2_guard": 0.988370536651928
+    }
+  },
+  "deployed_certified": false,
+  "evaluation": {
+    "test": {
+      "rWDR": 0.0,
+      "rFQE": 0.0,
+      "dWDR": 0.16078613687321663,
+      "ESS": 6073.0,
+      "N": 6073,
+      "Observed": 6.888687633788901,
+      "defer_rate": 1.0
+    },
+    "eicu": {
+      "rWDR": 0.0,
+      "rFQE": 0.0,
+      "dWDR": -0.20127211251865873,
+      "ESS": 7917.0,
+      "N": 7917,
+      "Observed": 8.539219401288367,
+      "defer_rate": 1.0
+    },
+    "eicu_all": {
+      "rWDR": 0.0,
+      "rFQE": 0.0,
+      "dWDR": -0.048613925604060526,
+      "ESS": 17489.0,
+      "N": 17489,
+      "Observed": 8.653153410715307,
+      "defer_rate": 1.0
+    }
+  },
+  "minutes": 10.1
+}
