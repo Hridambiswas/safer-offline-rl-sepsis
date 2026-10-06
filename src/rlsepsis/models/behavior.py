@@ -26,7 +26,8 @@ class BehaviorModel:
     def __init__(self, in_dim, cfg, device, seed=0):
         b = cfg["behavior"]
         torch.manual_seed(seed)
-        self.net = MLPClassifier(in_dim, N_ACTIONS, hidden=b["hidden"]).to(device)
+        self.net = MLPClassifier(in_dim, N_ACTIONS, hidden=b["hidden"], layers=b.get("layers", 2),
+                                 dropout=b.get("dropout", 0.1)).to(device)
         self.cfg, self.device, self.seed = b, device, seed
         self.temperature = 1.0
 
