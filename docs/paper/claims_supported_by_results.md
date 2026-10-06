@@ -34,6 +34,12 @@
 - **The clinician model is the bottleneck (Corollary 6, inverted guard):** with 95 % confidence its
   per-decision error is ≥ 0.070–0.080 on the doses a non-deferring policy favours; no Amendment 3
   certificate (robustness values ≤ 0.055) is robust to it.
+- **Final protocol (confirmatory, pre-registered):** with the corrected clinician model the guard passes for
+  all 216 candidates; 0 of 10 pairs certified; the most conservative deferral policies are certified to be at
+  most +0.13 to +0.20 pp worse than the clinicians (non-inferiority within 0.2 pp, no improvement).
+- **The cause of every earlier certificate:** the old clinician model ignored the previous dose (predicted
+  repeating it at 38 % of decisions vs 57 % observed); giving it the previous dose lowers the inverted guard
+  from 0.0625 to ≤ 0.0025.
 - **Propositions 2–3 (proved, tabular CQL evaluation):** B attains the CQL lower bound with average
   instead of worst-case caution; C keeps the bound and concentrates pessimism on far-from-practice doses.
 
