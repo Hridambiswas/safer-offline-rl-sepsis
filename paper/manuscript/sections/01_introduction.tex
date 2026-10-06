@@ -33,26 +33,30 @@ the clinicians' policy. The worst case of the method is current practice.
 
 \textbf{Contributions.}
 \begin{enumerate}
-\item \emph{Certified deferral with a non-inferiority theorem} (Section~\ref{sec:method-d}). We prove that
-the deployed policy is worse than the clinicians' with probability at most $\delta$ for any selection
-rule (Theorem~\ref{thm:cert}); that the guarantee remains valid when the clinician model has a
-per-decision error up to $\eta$ (Theorem~\ref{thm:robust}); and that the tolerated error grows as the
-policy changes fewer decisions (Corollary~\ref{cor:robustness}). A data-driven guard detects violations of
-the behaviour-model assumption.
-\item \emph{Proofs for two conservative-learning components} (Section~\ref{sec:method-bc}): a
-coverage-adaptive conservatism weight $\alpha(s)$ attains the pointwise lower bound of conservative
-Q-learning with average instead of worst-case pessimism (Proposition~\ref{prop:alpha}), and a
-dose-distance-aware regulariser retains the bound while concentrating pessimism on doses far from
-practice (Proposition~\ref{prop:dose}).
+\item \emph{Certified deferral and its guarantee} (Section~\ref{sec:method-d}). We prove that the deployed
+policy is worse than the clinicians' with probability at most $\delta$ for any selection rule
+(Theorem~\ref{thm:cert}); that this remains true when the clinician model errs by up to $\eta$ per
+decision, an assumption needed only at the decisions the policy changes (Theorem~\ref{thm:robust},
+Remark~\ref{rem:local}); and that the tolerated error grows as the policy changes fewer decisions
+(Corollary~\ref{cor:robustness}).
+\item \emph{Making the certificate trustworthy with an estimated clinician model}
+(Sections~\ref{sec:method-d} and~\ref{sec:cert-results}). We identify two ways a certificate built on an
+estimated behaviour policy fails --- selection that exploits the model's error, and a falsification guard
+weakened by truncation --- and fix both. Inverting the guard gives a data-driven lower bound on the
+clinician model's error (Corollary~\ref{cor:invert}); on MIMIC-IV it located the bottleneck, a clinician
+model blind to the previous dose, which we then corrected.
 \item \emph{A pre-registered evaluation on two databases} (Sections~\ref{sec:setup}--\ref{sec:results}):
 MIMIC-IV v3.1 for development and eICU-CRD v2.0 for external validation, sixteen learned policies, a
 deviation--benefit frontier that maps how much improvement the data can support at each distance from
-practice, and certification analyses whose protocol was committed before they were run, including one
-attempt that failed and is reported.
+practice, and certification analyses whose protocols were committed before they were run --- including
+the ones that failed.
 \item \emph{A controlled-simulator validation} (Section~\ref{sec:sim}) in which every policy's true
 mortality is known: the frontier is faithful, off-policy confidence intervals are over-confident under
 behaviour-model error, and the certificate never deployed a worse policy.
 \end{enumerate}
+The learner itself uses a coverage-adaptive conservatism weight and a dose-distance-aware CQL regulariser
+(Section~\ref{sec:method-bc}); we prove their lower-bound properties in the supplementary material but do
+not count them as contributions, because neither changed the estimated outcomes.
 
 The result on real data is deliberately modest: with the amount of certification data available, no
 improvement over the clinicians could be certified, and the method deployed current practice. We argue
