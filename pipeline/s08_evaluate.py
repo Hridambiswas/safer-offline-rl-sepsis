@@ -225,10 +225,10 @@ def to_mortality(v, terminal):
     return (terminal - v) / (2 * terminal)
 
 
-def summarize(cfg):
+def summarize(cfg, ev_dir=None):
     ds = cfg["dataset"]
     T = cfg["reward"]["terminal"]
-    ev_dir = path(cfg, "results", ds, "evaluation")
+    ev_dir = path(cfg, "results", ds, "evaluation") if ev_dir is None else Path(ev_dir)
     run_dir = ev_dir / "runs"
     rows = [json.loads(p.read_text()) for p in sorted(run_dir.glob("*.json"))]
     if not rows:
