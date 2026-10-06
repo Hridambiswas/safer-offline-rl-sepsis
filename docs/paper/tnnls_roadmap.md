@@ -36,3 +36,14 @@ Overall progress toward TNNLS level (same weights as the 36 % estimate): about *
 (pipeline 27 + G4 10 + G1 19 + G2 14 + G3 10 + writing 11). Remaining: author list, compile and
 proof-read on Overleaf, internal review, cover letter; optional but valuable — a better-specified clinician
 model (the bottleneck the inverted guard identified) and a rerun of the certificate with it.
+
+## Reviewer-readiness plan (user-approved 2026-10-06; all training before 2026-10-10)
+
+| # | Reviewer issue | Fix | Status (2026-10-06, 13:10 IST) |
+|---|---|---|---|
+| 1 | negative real-data result | clinician model rebuilt (s17: the old one ignored the previous dose; error bound 6.3 % → ≤ 0.25 %); final rule (guard at c = 50 in selection and certification; unit test passes); final protocol pre-registered (Amendment 4) | confirmatory run s18 **running**; simulator validation s20 next |
+| 2 | novelty positioning | 12 verified references (Seldonian, estimated-baseline SPIBB, sensitivity models, betting OPE, pessimism theory) + "what is new" paragraph | done |
+| 3 | messy story | final rule = the method; earlier attempts as evidence; history to the supplement | method/intro done; results section after s18 |
+| 4 | B and C without effect | demoted to learner components; propositions + proofs in the supplement | done |
+| 5 | length | Tectonic compile; Times; proofs to supplement: 13 → 11 pages (TNNLS: 10 standard, 15 max with charges) | done; final trim after results |
+| 6 | writing | first language pass on Oct 9; humanising by the authors from Oct 10 | pending |
