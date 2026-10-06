@@ -34,67 +34,35 @@ $\Phi(s_{\mathrm{terminal}}) = 0$, and reward $R'(s,a,s') = G\,\1[s' \text{ term
 credit assignment without changing which dose is optimal. (Potential functions were also used for clinical
 reward design in~\cite{xu2026medr}.)
 
-\subsection{Conservative learning with coverage-adaptive and dose-aware pessimism (B, C)}
+\subsection{Conservative learning components}
 \label{sec:method-bc}
 
 The ensemble members minimise the conservative Q-learning objective~\cite{kumar2020conservative} with two
-changes: the conservatism weight depends on the state, and the push-down distribution depends on the
+refinements: the conservatism weight depends on the state, and the push-down distribution depends on the
 clinician's dose,
 \begin{multline}
 \min_Q\ \E_{(s,a)\sim\mathcal{D}}\Bigl[\alpha(s)\Bigl(\log\sum_{a'}\rho_\lambda(a'\mid a)\,e^{Q(s,a')} -
-Q(s,a)\Bigr)\Bigr] \\ + \tfrac12\,\E_{(s,a,s')\sim\mathcal{D}}\bigl[(Q(s,a) - \hat{\mathcal{B}}\bar Q(s,a))^2\bigr],
+Q(s,a)\Bigr)\Bigr] \ + \tfrac12\,\E_{(s,a,s')\sim\mathcal{D}}\bigl[(Q(s,a) - \hat{\mathcal{B}}\bar Q(s,a))^2\bigr],
 \label{eq:objective}
 \end{multline}
-with $\rho_\lambda(a'\mid a) \propto \exp(\lambda_f|f'-f| + \lambda_v|v'-v|)$.
-
-\textbf{B: coverage-adaptive $\alpha(s)$.} In the tabular analysis of~\cite{kumar2020conservative}, the
-sampling error of the empirical Bellman operator at $s$ is $\varepsilon(s) \propto
-\sum_a \pi(a\mid s)/\sqrt{|\mathcal{D}(s,a)|}$, and conservatism lowers the value at $s$ by $\alpha(s)D(s)$,
-where $D(s) = \chi^2(\pi(\cdot\mid s)\,\|\,\hat\pi_\beta(\cdot\mid s))$ (Lemma~\ref{lem:closed-form},
-Appendix~\ref{app:bc}). Global CQL must choose one $\alpha$ for the worst-covered state. We match the
-caution to the local error,
+with $\rho_\lambda(a'\mid a) \propto \exp(\lambda_f|f'-f| + \lambda_v|v'-v|)$, so that doses far from the
+clinician's are pushed down more, and
 \begin{equation}
 \hat\alpha(s) = \alpha_0\,\frac{u(s)}{\E_{s\sim\mathcal{D}}[u(s)]},\qquad
 u = \mathrm{clip}\Bigl(\frac{\alpha^*}{\E[\alpha^*]}, c_{\min}, c_{\max}\Bigr),\quad
 \alpha^*(s) = \frac{\varepsilon(s)}{D(s)},
 \label{eq:alpha}
 \end{equation}
-estimating $|\mathcal{D}(s,a)|$ by $\hat n(s)\,\pihat(a\mid s)$ with a nearest-neighbour coverage count
-$\hat n(s)$ in the encoder space (leave-own-stay-out).
-
-\begin{proposition}[Pointwise lower bound with average pessimism]\label{prop:alpha}
-In the tabular policy-evaluation setting of~\cite{kumar2020conservative}, with probability at least
-$1-\delta$: (i) if $\alpha(s) \ge \alpha^*(s)$ for all $s$, the conservative fixed point satisfies
-$\hat V^\pi(s) \le V^\pi(s)$ for all $s$; (ii) a constant $\alpha$ achieves this iff $\alpha \ge
-\max_s\alpha^*(s)$, whereas~\eqref{eq:alpha} without clipping achieves it iff $\alpha_0 \ge
-\E_{s\sim\mathcal{D}}[\alpha^*(s)]$; (iii) the guaranteed underestimation margin is zero for
-$\alpha = \alpha^*$ and strictly positive for any valid constant at every state from which a state with
-$\alpha > \alpha^*(s)$ is reachable.
-\end{proposition}
-
-Because $\alpha^* \propto 1/\sqrt{|\mathcal{D}(s,\cdot)|}$, its maximum over sparsely covered states
-exceeds its mean by a large factor (median 2.2 over 300 random MDPs in our numerical check), so B attains
-the same guarantee with much less total pessimism.
-
-\textbf{C: dose-distance-aware regulariser.} With $\rho_\lambda$ uniform,~\eqref{eq:objective} pushes
-down all doses equally. With $\lambda > 0$, the derivative of the regulariser pushes down along
-$\mu^*(a\mid s, a_i) \propto \rho_\lambda(a\mid a_i)\,e^{Q(s,a)}$, the maximiser of
-$\E_\mu[Q] - \mathrm{KL}(\mu\,\|\,\rho_\lambda(\cdot\mid a_i))$, so doses far from the clinician's are
-penalised more. Let $\bar\mu(a\mid s) = \sum_{a_i}\hat\pi_\beta(a_i\mid s)\,\mu^*(a\mid s,a_i)$.
-
-\begin{proposition}[Lower bound for the dose-aware policy]\label{prop:dose}
-In the same setting, for $\pi = \bar\mu$: (i) the per-state value reduction is
-$\alpha(s)\,\chi^2(\bar\mu(\cdot\mid s)\|\hat\pi_\beta(\cdot\mid s)) \ge 0$; (ii) if $\alpha(s) \ge
-\varepsilon(s)/\chi^2(\bar\mu_s\|\hat\pi_{\beta,s})$ for all $s$ then $\hat V^{\bar\mu} \le V^{\bar\mu}$
-pointwise; (iii) for doses with equal Q-values, the ratio of the push-down they receive from a data point
-with clinician dose $a_i$ is $e^{d(a',a_i) - d(a'',a_i)}$; (iv) $\lambda = 0$ recovers Theorem~3.2
-of~\cite{kumar2020conservative}.
-\end{proposition}
-
-Proofs are in Appendix~\ref{app:bc}. As in~\cite{kumar2020conservative}, the propositions concern policy
-evaluation with a fixed push-down distribution; $\varepsilon(s)$ contains an unknown constant, so
-$\alpha_0$ remains a hyper-parameter. B fixes the \emph{shape} of the caution over states and C its
-\emph{allocation} over doses.
+which matches the caution to the local sampling error $\varepsilon(s)$ of the empirical Bellman operator
+relative to the policy's divergence $D(s) = \chi^2(\pi(\cdot\mid s)\,\|\,\hat\pi_\beta(\cdot\mid s))$
+from the data, with $|\mathcal{D}(s,a)|$ estimated by $\hat n(s)\,\pihat(a\mid s)$ from a nearest-neighbour
+coverage count $\hat n(s)$ in the encoder space. In the tabular setting of~\cite{kumar2020conservative}
+both refinements keep CQL's pointwise lower bound: $\hat\alpha(s)$ does so with average instead of
+worst-case pessimism --- on 300 random MDPs the smallest valid global $\alpha$ exceeded the average
+adaptive one by a median factor of 2.2 --- and $\rho_\lambda$ concentrates the pessimism on doses far from
+practice (Propositions~S1--S2 with proofs in the supplementary material). On MIMIC-IV and eICU neither
+changed the estimated outcomes measurably, so we treat them as components of the learner rather than as
+contributions; certified deferral below only needs some pessimistic score $S(s,a)$.
 
 \subsection{Certified deferral (D)}
 \label{sec:method-d}
@@ -195,7 +163,7 @@ independent i.i.d.\ sample. Truncating a non-negative weight can only lower the 
 identity, so $\E[X] \le V(\hat\pi) - V(\pib)$; deploying a worse policy therefore requires the lower
 bound to exceed the mean it bounds, an event of probability at most $\delta$. The full proof and the
 validity of the betting bound (a non-negative supermartingale and Ville's
-inequality~\cite{ville1939etude}) are in Appendix~\ref{app:d}.
+inequality~\cite{ville1939etude}) are in the supplementary material (Section~S-I).
 
 \textbf{An estimated clinician model.} On MIMIC-IV the clinician model is not exactly the behaviour
 policy: its probability floor places about 2.5\,\% of the mass on doses clinicians practically never give,
@@ -247,6 +215,6 @@ where it acts.
 Selection on $\mathcal{A}$ may use any amount of tuning without cost to validity, because $\mathcal{B}$ is
 used once. If no candidate is certified the method returns $\pib$: its worst case is current practice. The
 betting bound adapts to the small variance of $X$ when most trajectories have $w = 1$; the empirical
-Bernstein bound pays a fixed range term ($\approx 1$ pp of mortality at $n \approx 1{,}500$) and never
+Bernstein bound~\cite{maurer2009empirical} pays a fixed range term ($\approx 1$ pp of mortality at $n \approx 1{,}500$) and never
 certified in our validity test.
 \end{remark}
