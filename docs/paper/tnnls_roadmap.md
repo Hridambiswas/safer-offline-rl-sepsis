@@ -39,11 +39,20 @@ model (the bottleneck the inverted guard identified) and a rerun of the certific
 
 ## Reviewer-readiness plan (user-approved 2026-10-06; all training before 2026-10-10)
 
-| # | Reviewer issue | Fix | Status (2026-10-06, 13:10 IST) |
+| # | Reviewer issue | Fix | Status (2026-10-06, 16:00 IST) |
 |---|---|---|---|
-| 1 | negative real-data result | clinician model rebuilt (s17: the old one ignored the previous dose; error bound 6.3 % → ≤ 0.25 %); final rule (guard at c = 50 in selection and certification; unit test passes); final protocol pre-registered (Amendment 4) | confirmatory run s18 **running**; simulator validation s20 next |
-| 2 | novelty positioning | 12 verified references (Seldonian, estimated-baseline SPIBB, sensitivity models, betting OPE, pessimism theory) + "what is new" paragraph | done |
-| 3 | messy story | final rule = the method; earlier attempts as evidence; history to the supplement | method/intro done; results section after s18 |
-| 4 | B and C without effect | demoted to learner components; propositions + proofs in the supplement | done |
-| 5 | length | Tectonic compile; Times; proofs to supplement: 13 → 11 pages (TNNLS: 10 standard, 15 max with charges) | done; final trim after results |
-| 6 | writing | first language pass on Oct 9; humanising by the authors from Oct 10 | pending |
+| 1 | negative real-data result | clinician model rebuilt (s17); final rule + test; final protocol pre-registered and run (s18): 0/10 certified, guard passes, bounds +0.13 to +0.20 pp; simulator validation of the final rule (s20): 58 certificates, none wrong, power 50–90 %; corrected-model re-evaluation (s21–s22) | **done** — outcome C (clean null); version A/B decision pending |
+| 2 | novelty positioning | 12 verified references + "what is new" paragraph | done |
+| 3 | messy story | final rule = the method; earlier attempts as evidence (all-analyses table); history with commit hashes in the supplement | done |
+| 4 | B and C without effect | demoted; propositions + proofs in the supplement | done |
+| 5 | length | 10 pages (both versions), Times, supplement 5 pages | done |
+| 6 | writing | language pass of introduction, method, setup done; results/discussion rewritten today; humanising by the authors | partly |
+
+New theory today: Remark (an average, outcome-weighted condition suffices for Theorem 2; the worst-case
+bound fails by an order of magnitude in the simulator) and the average form of Corollary 6.
+
+**Open decisions for the authors:** (1) version A or B of the manuscript (recommended: B);
+(2) Anjan Bandyopadhyay's affiliation and the corresponding author.
+
+Overall readiness for submission: about **85 %** (remaining: the decision above, a full read-through and
+humanising by the authors, internal review, cover letter).
