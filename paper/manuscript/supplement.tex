@@ -116,6 +116,16 @@ i.e.\ $a_h \in \Asafe(s_h)$; at every other step both ratios are 1 or both are 0
 factors is all the proof uses.
 \end{proof}
 
+\textbf{Average condition (Remark~\ref{M-rem:avg}).} In the proof of Theorem~\ref{M-thm:robust}, the
+worst-case bound is used only through $\hat w(1+\eta)^{-K} \le w^\star$, which gives
+$\E[(\min(\hat w(1+\eta)^{-K}, c) - 1)G'] \le \E[(w^\star - 1)G'] = V(\hat\pi) - V(\pib)$ because $G' \ge 0$.
+Assuming this last inequality directly for the selected candidate, steps (ii)--(iii) of the proof of
+Theorem~\ref{M-thm:cert} apply unchanged. For Corollary~\ref{M-cor:invert}, let
+$\eta_{\mathrm{avg}} = \inf\{\eta : \E[\min(\hat w(1+\eta)^{-K}, c)] \le 1\}$; the expectation is
+non-increasing in $\eta$, so the null holds at every grid value $\eta_g \ge \eta_{\mathrm{avg}}$, and the
+first-crossing argument above gives $\eta_L \le \eta_g$ with probability at least $1-\delta$. Under the
+worst-case bound at $\eta_0$ the null holds at $\eta_0$, hence $\eta_{\mathrm{avg}} \le \eta_0$.
+
 \textbf{Numerical check.} In a three-step MDP with a known behaviour policy and exactly computable
 values (21 candidates, truly better and truly worse; 200 datasets of 3{,}000 trajectories; $\delta = 0.05$),
 the betting certificate certified 25\,\% of datasets and never a truly worse policy; the empirical
