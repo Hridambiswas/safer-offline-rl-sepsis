@@ -51,15 +51,16 @@ estimates are often analysed with a marginal sensitivity model~\cite{tan2006dist
 the ratio of true to nominal propensities by a factor $\Lambda$; it has been extended to policy
 improvement~\cite{kallus2018confounding} and to sequential decisions~\cite{namkoong2020off,kallus2020confounding}.
 Our robustness parameter $\eta$ has the same form, a bound on $\pib/\pihat$, but models the
-estimation error of a fitted clinician model rather than unmeasured confounding, and it enters only at the
-decisions a policy changes.
+estimation error of a fitted clinician model rather than unmeasured confounding; it enters only at the
+decisions a policy changes, and only through an average condition.
 
 \textbf{What is new.} Relative to this literature, the paper contributes (i) a policy class --- deferral
 to the clinician with anchoring to the clinicians' own dose distribution --- whose importance weights are
 provably bounded (Lemma~\ref{lem:weights}), which makes an HCPI-style safety test informative over long
 clinical trajectories; (ii) a certificate that remains valid under a per-decision error $\eta$ of an
-estimated behaviour policy, with deflation only over changed decisions
-(Theorem~\ref{thm:robust}, Remark~\ref{rem:local}) and a robustness value (Corollary~\ref{cor:robustness});
+estimated behaviour policy, with deflation only over changed decisions and under an average rather than a
+worst-case condition (Theorem~\ref{thm:robust}, Remarks~\ref{rem:local}--\ref{rem:avg}), and a robustness
+value (Corollary~\ref{cor:robustness});
 (iii) a falsification guard and its inversion into a data-driven lower bound on the clinician model's
 error (Corollary~\ref{cor:invert}); and (iv) evidence, on two ICU databases and a simulator, of two
 failure modes of certificates built on an estimated behaviour policy --- selection that exploits the
