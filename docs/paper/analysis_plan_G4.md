@@ -132,3 +132,44 @@ policy on MIMIC-IV test and eICU, and the non-inferiority margin. Code: `pipelin
 values; G2 / G3: the deployed policies on MIMIC-IV test / eICU, as C2 / C3. Interpretation: any
 certificate is valid by Theorem 2 (given A1, A2(η), A3); because this amendment was registered after
 seeing Amendment 2's selection behaviour, it is reported as a secondary analysis.
+
+## Final protocol (Amendment 4) — confirmatory (registered 2026-10-06, before running it)
+
+**Status.** The confirmatory analysis of the paper. It supersedes Amendments 2–3 as the primary analysis;
+attempts 1–2 and Amendments 2–3 remain reported in full. Registered after the guard inversion (s16),
+the clinician-model study (s17) and the synthetic test of the final rule (tests/test_final_rule.py) —
+none of which used outcomes of the certification data beyond those already reported for Amendments 2–3.
+
+**What changed and why.**
+1. *Clinician model (s17, choice pre-specified by validation NLL).* V5: an ensemble of 5 MLPs (256 units,
+   3 layers) on [GRU state z, previous fluid and vasopressor bins, current features clipped to ±10,
+   measurement mask], early stopping and temperature scaling on the internal split, probability floor
+   1e-6. The old model saw only z: it gave repeating the previous dose 38.4 % on average while clinicians
+   repeat at 56.6 % of decisions (validation NLL 1.556 → 1.287; inverted guard for a non-deferring
+   reference policy 0.0625 → ≤ 0.0025). For eICU (evaluation only) the 5-fold cross-fitted clinician
+   model uses the same inputs and the V4 architecture (single network) to bound compute.
+2. *Final certification rule* (`select_and_certify_final`, certify.py). The A2 guard is computed at the
+   largest truncation c = 50 both in selection (half A: only candidates whose guard passes at η are
+   considered; the half-A lower bound is maximised over candidate × truncation) and in certification
+   (half B). Deploy iff the half-B bound ≥ 0 and the half-B guard passes. Robustness value η* and the
+   inverted guard η_L are reported for every certificate.
+3. *Fresh patient folds.* Fold seed 2031 and half seed 2032 (Amendments 2–3: 2027 / 2028). The patients
+   are the same 24,295 development stays; this is disclosed.
+
+**Unchanged.** Two folds, every model fitted on the other fold (90 / 10 internal split); the 216-candidate
+grid; δ = 0.05; **η = 0.02 primary** (0.01 and 0.05 sensitivity); betting bound; truncation grid
+{1.5, 2, 3, 5, 10, 20, 50}; "+ A + B + C" ensembles for seeds 0–4; one-time evaluation of the deployed
+policy on MIMIC-IV test, eICU (57 hospitals) and eICU (all hospitals, sensitivity); non-inferiority
+margin +1.0 pp. Code: `pipeline/s18_final_certification.py`.
+
+**Endpoints.**
+- **F1** — number of the 10 (fold, seed) pairs certified at η = 0.02, with bounds, η* and η_L. Each
+  certificate is a valid statement at δ = 0.05 (Theorem 2 under A1, A2_loc(η), A3); across 10 pairs the
+  expected number of false certificates is ≤ 0.5 (union bound; the 5 seeds of a fold share data).
+- **F2 / F3** — deployed policies vs the clinicians on MIMIC-IV test / eICU: WDR (primary) and FQE,
+  combined over the 10 pairs; non-inferior if the upper bound < +1.0 pp, superior if < 0.
+
+**Interpretation, fixed in advance.** "Certified improvement" is claimed only if at least one pair is
+certified at η = 0.02 *and* F2–F3 do not contradict it (non-inferior on MIMIC-IV test and eICU). The
+number of certifying pairs is reported with the union-bound caveat; sensitivity results (η = 0.01, 0.05)
+are descriptive. If nothing is certified, the result is reported as such.
