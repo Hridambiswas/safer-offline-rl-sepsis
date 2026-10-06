@@ -190,3 +190,60 @@ def select_and_certify(candidates, d, pi_b, delta=0.05, c_grid=(1.5, 2, 3, 5, 10
     G = returns(d, gamma)
     weights = {name: trajectory_weights(pi, pi_b, d) for name, pi in candidates.items()}
     return select_and_certify_weights(weights, G, delta, c_grid, split_seed, g_min, g_max, method)
+
+
+def eta_lower_bound(w, K, c=50.0, delta=0.05, eta_grid=None):
+    """
+    Corollary 6: invert the A2 guard over a grid of η. Returns the first grid value at which the
+    (1 − δ) guard no longer rejects A2(η) — a (1 − δ) lower confidence bound on the clinician
+    model's per-decision error on the decisions this candidate changes (up to the grid resolution);
+    inf if every grid value is rejected.
+    """
+    grid = np.round(np.arange(0.0, 0.2001, 0.0025), 4) if eta_grid is None else eta_grid
+    for eta in grid:
+        if weight_mean_check(w, c, delta, K, eta) <= 1.0:
+            return float(eta)
+    return float("inf")
+
+
+def select_and_certify_final(weights, G, changed, eta, delta=0.05, c_grid=(1.5, 2, 3, 5, 10, 20, 50),
+                             c_guard=50.0, split_seed=2026, g_min=-15.0, g_max=15.0, method="betting"):
+    """
+    The final certification rule (docs/paper/analysis_plan_G4.md, final protocol).
+
+    The A2 guard is always computed at the LARGEST truncation c_guard, whatever truncation the bound
+    uses: under A2(η) the guard's null holds for every c, and a small c hides inflated weights
+    (Remark 5). Selection on half A considers only candidates whose half-A guard passes at η and
+    maximises the half-A lower bound over (candidate, c); certification on half B requires a
+    non-negative bound AND a passing half-B guard at c_guard. A deployed certificate therefore has
+    robustness value η* ≥ η and η not rejected by the data on the decisions it changes (Remark 4,
+    Corollary 6); η* and the inverted guard η_L are reported for every certificate.
+    """
+    A, B = split_halves(len(G), split_seed)
+    best, n_eligible = None, 0
+    for name, w in weights.items():
+        K = changed[name]
+        if weight_mean_check(w[A], c_guard, delta, K[A], eta) > 1.0:
+            continue
+        n_eligible += 1
+        for c in c_grid:
+            lb = improvement_lb(w[A], G[A], c, delta, g_min, g_max, method, K[A], eta)[0]
+            if best is None or lb > best[0]:
+                best = (lb, name, c)
+    out = {"eta": eta, "c_guard": c_guard, "n_eligible": n_eligible, "n_candidates": len(weights),
+           "n_A": int(len(A)), "n_B": int(len(B))}
+    if best is None:
+        return {**out, "selected": None, "c": None, "certified": False, "lb_A": float("nan"),
+                "lb_value": float("nan"), "mortality_change_ub_pp": float("nan"),
+                "guard_B": float("nan"), "robustness_eta": float("nan"), "eta_L_B": float("nan"),
+                "changed_per_stay": float("nan")}
+    lb_a, name, c = best
+    w, K = weights[name], changed[name]
+    lb_b = improvement_lb(w[B], G[B], c, delta, g_min, g_max, method, K[B], eta)[0]
+    guard_b = weight_mean_check(w[B], c_guard, delta, K[B], eta)
+    return {**out, "selected": name, "c": c, "lb_A": lb_a, "lb_value": lb_b,
+            "mortality_change_ub_pp": -100.0 * lb_b / (g_max - g_min),
+            "certified": bool(lb_b >= 0.0 and guard_b <= 1.0), "guard_B": guard_b,
+            "robustness_eta": robustness_value(w[B], G[B], K[B], c, delta, g_min, g_max, method),
+            "eta_L_B": eta_lower_bound(w[B], K[B], c_guard, delta),
+            "changed_per_stay": float(np.mean(K))}
