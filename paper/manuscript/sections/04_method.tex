@@ -166,11 +166,11 @@ bound to exceed the mean it bounds, an event of probability at most $\delta$. Th
 validity of the betting bound (a non-negative supermartingale and Ville's
 inequality~\cite{ville1939etude}) are in the supplementary material (Section~S-I).
 
-\textbf{An estimated clinician model.} On MIMIC-IV the clinician model is not exactly the behaviour
-policy: its probability floor places about 2.5\,\% of the mass on doses clinicians practically never give,
-so the per-decision ratio of a policy that avoids them averages about 1.02 instead of 1. Over the
-$\approx 11$ decisions of a stay this compounds to a 24\,\% inflation of the weight, enough to make the
-plain certificate report impossible gains (Section~\ref{sec:cert-results}). Let
+\textbf{An estimated clinician model.} A fitted clinician model is never exactly the behaviour policy.
+A per-decision error of a few percent --- on MIMIC-IV, a probability floor that moved 2.5\,\% of the mass
+to doses clinicians practically never give, and under-confidence on repeating the previous dose
+(Section~\ref{sec:cert-results}) --- compounds over the $\approx 11$ decisions of a stay and can make the
+plain certificate report impossible gains. Let
 \begin{equation}
 \pib(a\mid s) \le (1+\eta)\,\pihat(a\mid s)\quad\text{for all } s, a \tag{A2($\eta$)}
 \end{equation}
@@ -200,11 +200,12 @@ uses.
 
 \begin{corollary}[Inverting the guard]\label{cor:invert}
 For a candidate and truncation chosen on $\mathcal{A}$, the guard on $\mathcal{B}$ is a level-$\delta$
-test of A2($\eta$); hence, over a grid of $\eta$ values, $\eta_L = \min\{\eta : \text{guard}(\eta) \le 1\}$
+test of the null $\E[\min(\hat w(1+\eta)^{-K}, c)] \le 1$, which A2($\eta$) implies; hence, over a grid of
+$\eta$ values, $\eta_L = \min\{\eta : \text{guard}(\eta) \le 1\}$
 is a $(1-\delta)$ lower confidence bound, up to the grid resolution, on the clinician model's average
 per-decision error $\eta_{\mathrm{avg}}$ --- the smallest $\eta$ at which the guard's null holds --- which never
 exceeds its worst-case error. A certificate with
-robustness value $\eta^\star \le \eta_L$ rests on an assumption the data reject and is not deployed.
+robustness value $\eta^\star \le \eta_L$ rests on an error level the data reject and should not be deployed.
 \end{corollary}
 
 \begin{remark}[Deferral localises the assumption]\label{rem:local}
