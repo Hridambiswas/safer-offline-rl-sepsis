@@ -199,3 +199,26 @@ running 41 % vs 23 %), shifting towards slightly lower vasopressor doses.
 certification stays. Every earlier "certificate" was an artefact of the clinician model's error, and the
 certificate's own diagnostics found it. With that error removed, the method behaves as designed and
 certifies only non-inferiority within 0.2 pp for policies that change a few decisions in a hundred stays.
+
+## Re-evaluation with the corrected clinician model (s21–s22; sensitivity, authors' decision pending)
+
+All off-policy estimates of runs 3–4 used the original clinician model. s21 re-evaluated every saved
+policy with the corrected model (V5), changing nothing else; s22 rebuilt D anchored to the corrected model
+(same Q-ensembles and settings). Results: `results/run7_2026-10-06_corrected_ope/`.
+
+- **Unconstrained methods — conclusions unchanged.** The 16 learned policies rest on at most 17 effective
+  patients (test) and 3 (eICU); every 95 % interval includes 0; point estimates move a lot (e.g. Dueling
+  DDQN +18.8 → +4.6 pp on test) but remain uninformative.
+- **D's original frontier was an artefact of the shared model error.** D anchored to the old model and
+  evaluated with it appeared to rest on 560–4,238 effective patients; evaluated with the corrected model
+  the same policies rest on 7–15 — they were close to the old model, not to the clinicians.
+- **D re-anchored to the corrected model:** estimable down to τ = 1 (1,360–5,415 effective patients);
+  estimated Δ mortality −0.14 to −0.79 pp (MIMIC-IV test) and −0.02 to −1.90 pp (eICU) for τ ≥ 1, CIs
+  excluding 0 at τ = 1–5 (test) and 2–5 (eICU) — of the size of the WDR bias measured in the simulator and
+  not certifiable (final protocol); the τ selected on validation: −0.20 [−0.49, +0.09] (test),
+  −0.44 [−1.01, +0.13] (eICU).
+
+Two manuscript versions were prepared for the authors: `paper/manuscript/` (A: original clinician model
+for the method comparison and frontier) and `paper/manuscript_v5/` (B: corrected model throughout, D
+re-anchored; the old-model results and the artefact table in the supplement). Recommendation: B — one
+clinician model throughout, and the frontier claims of A do not survive a better clinician model.
