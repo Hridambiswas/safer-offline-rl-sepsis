@@ -24,17 +24,43 @@ Liao~\cite{ren2026unmasking} audited learned policies counterfactually. We follo
 (effective sample size, same-estimator comparisons, CIs across patients and seeds, external validation)
 and add a certificate whose validity does not depend on the estimate being accurate.
 
-\textbf{Safe offline policy improvement.} Conservative Q-learning~\cite{kumar2020conservative} lower-bounds
-the value of the learned policy; ensembles~\cite{an2021uncertainty} estimate epistemic uncertainty; BCQ and
-IQL~\cite{fujimoto2019benchmarking,kostrikov2022offline} constrain actions to the data. Dead-end
-discovery~\cite{fatemi2021medical,killian2023risk} identifies treatments that lead to unrecoverable
-states. SPIBB~\cite{laroche2019safe} bootstraps to the behaviour policy where counts are low, and
-high-confidence policy improvement (HCPI)~\cite{thomas2015improvement,thomas2015evaluation} deploys a
-candidate only if a lower confidence bound on its value exceeds the baseline's. Certified deferral
-combines the last two: it bootstraps to the clinician wherever the data are thin \emph{and} anchors to the
-clinicians' dose distribution where it acts, which bounds its importance weights (Lemma~\ref{lem:weights})
-and makes an HCPI-style certificate informative on clinical data. We use the betting confidence
-bound of Waudby-Smith and Ramdas~\cite{waudbysmith2024estimating}, which adapts to the low variance of a
-policy that changes few decisions, instead of the empirical Bernstein bound~\cite{maurer2009empirical},
-and we extend the certificate to an estimated behaviour policy (Theorem~\ref{thm:robust}), the setting of
-every observational study.
+\textbf{Pessimism and safe policy improvement.} Conservative Q-learning~\cite{kumar2020conservative}
+lower-bounds the value of the learned policy; ensembles~\cite{an2021uncertainty} estimate epistemic
+uncertainty; BCQ and IQL~\cite{fujimoto2019benchmarking,kostrikov2022offline} constrain actions to the
+data; dead-end discovery~\cite{fatemi2021medical,killian2023risk} flags treatments that lead to
+unrecoverable states. Pessimism is also the organising principle of recent theory for offline RL under
+partial coverage~\cite{jin2021pessimism,xie2021bellman,rashidinejad2021bridging}. These guarantees bound
+the suboptimality of the learned policy; none tells a clinician, from the data at hand, whether the
+policy is better than current practice. SPIBB~\cite{laroche2019safe} and
+Soft-SPIBB~\cite{nadjahi2019safe} bootstrap the behaviour policy where counts are low, and Sim\~ao et
+al.~\cite{simao2020safe} showed that SPIBB-style guarantees survive when the behaviour policy itself is
+estimated --- the closest prior work to our concern with the clinician model.
+
+\textbf{Safety tests on held-out data.} High-confidence policy improvement
+(HCPI)~\cite{thomas2015improvement,thomas2015evaluation} and its generalisation, Seldonian
+algorithms~\cite{thomas2019preventing}, split the data into a candidate-selection part and a safety-test
+part and deploy a candidate only if a high-confidence bound on the held-out part certifies it. Our
+selection and certification halves are an instance of this design, and Theorem~\ref{thm:cert} is the
+corresponding safety guarantee for our policy class. Betting confidence
+bounds~\cite{waudbysmith2024estimating} have been used for off-policy evaluation and gated deployment in
+contextual bandits~\cite{karampatziakis2021off}; self-normalised importance weighting gives another
+route~\cite{kuzborskij2021confident}. These analyses assume known propensities; ours does not.
+
+\textbf{Sensitivity to the behaviour policy.} With unknown or confounded propensities, off-policy
+estimates are often analysed with a marginal sensitivity model~\cite{tan2006distributional}, which bounds
+the ratio of true to nominal propensities by a factor $\Lambda$; it has been extended to policy
+improvement~\cite{kallus2018confounding} and to sequential decisions~\cite{namkoong2020off,kallus2020confounding}.
+Our robustness parameter $\eta$ has the same form, a bound on $\pib/\pihat$, but models the
+estimation error of a fitted clinician model rather than unmeasured confounding, and it enters only at the
+decisions a policy changes.
+
+\textbf{What is new.} Relative to this literature, the paper contributes (i) a policy class --- deferral
+to the clinician with anchoring to the clinicians' own dose distribution --- whose importance weights are
+provably bounded (Lemma~\ref{lem:weights}), which makes an HCPI-style safety test informative over long
+clinical trajectories; (ii) a certificate that remains valid under a per-decision error $\eta$ of an
+estimated behaviour policy, with deflation only over changed decisions
+(Theorem~\ref{thm:robust}, Remark~\ref{rem:local}) and a robustness value (Corollary~\ref{cor:robustness});
+(iii) a falsification guard and its inversion into a data-driven lower bound on the clinician model's
+error (Corollary~\ref{cor:invert}); and (iv) evidence, on two ICU databases and a simulator, of two
+failure modes of certificates built on an estimated behaviour policy --- selection that exploits the
+model's error, and a guard weakened by truncation --- and of their fix.
