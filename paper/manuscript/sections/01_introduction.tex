@@ -12,7 +12,7 @@ and reported that they would reduce mortality
 
 These estimates are fragile. A policy learned from observational data can only be evaluated off-policy,
 by reweighting the outcomes of patients whose recorded treatment happens to agree with it. When a learned
-policy departs from practice at many decisions, the importance weights explode and the estimate rests on
+policy departs from practice at many decisions, the importance weights become extreme and the estimate rests on
 very few patients~\cite{gottesman2019guidelines,jeter2019does,luo2024reinforcement}. In our evaluation on
 MIMIC-IV, sixteen learned policies, including the methods of
 \cite{raghu2017deep,komorowski2018artificial,kaushik2022conservative,tang2022leveraging} and conservative
@@ -36,9 +36,9 @@ the clinicians' policy. The worst case of the method is current practice.
 \item \emph{Certified deferral and its guarantee} (Section~\ref{sec:method-d}). We prove that the deployed
 policy is worse than the clinicians' with probability at most $\delta$ for any selection rule
 (Theorem~\ref{thm:cert}); that this remains true when the clinician model errs by up to $\eta$ per
-decision, an assumption needed only at the decisions the policy changes (Theorem~\ref{thm:robust},
-Remark~\ref{rem:local}); and that the tolerated error grows as the policy changes fewer decisions
-(Corollary~\ref{cor:robustness}).
+decision --- an assumption needed only at the decisions the policy changes, and only on average
+(Theorem~\ref{thm:robust}, Remarks~\ref{rem:local}--\ref{rem:avg}); and that the tolerated error grows as
+the policy changes fewer decisions (Corollary~\ref{cor:robustness}).
 \item \emph{Making the certificate trustworthy with an estimated clinician model}
 (Sections~\ref{sec:method-d} and~\ref{sec:cert-results}). We identify two ways a certificate built on an
 estimated behaviour policy fails --- selection that exploits the model's error, and a falsification guard
@@ -52,13 +52,14 @@ practice, and certification analyses whose protocols were committed before they 
 the ones that failed.
 \item \emph{A controlled-simulator validation} (Section~\ref{sec:sim}) in which every policy's true
 mortality is known: the frontier is faithful, off-policy confidence intervals are over-confident under
-behaviour-model error, and the certificate never deployed a worse policy.
+behaviour-model error, and the certificate never deployed a worse policy while certifying true
+improvements in up to 90\,\% of datasets.
 \end{enumerate}
 The learner itself uses a coverage-adaptive conservatism weight and a dose-distance-aware CQL regulariser
 (Section~\ref{sec:method-bc}); we prove their lower-bound properties in the supplementary material but do
 not count them as contributions, because neither changed the estimated outcomes.
 
-The result on real data is deliberately modest: after the certificate's own diagnostics exposed and
+The result on real data is modest: after the certificate's own diagnostics exposed and
 corrected a flaw in the clinician model, no improvement over the clinicians could be certified, and the
 method deployed current practice. We argue that this is the correct answer for the evidence at hand, and
 that a method which can say so --- and say why --- is more useful at the bedside than one that always
