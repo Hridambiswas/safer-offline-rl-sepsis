@@ -22,9 +22,12 @@ clinicians, behaviour cloning, Dueling DDQN (Raghu 2017), AI Clinician (Komorows
 (Kaushik 2022), Factored CQL (Tang 2022), discrete BCQ, discrete IQL, SPIBB-DQN, and the ablation
 ladder GRU → ensemble → A → B → C → dead-end filter → D.
 
-## Where things stand (2026-10-05)
+## Where things stand (2026-10-06)
 
-**Paper:** IEEE TNNLS LaTeX draft in [`paper/manuscript/`](paper/manuscript/) with six publication figures in
+**Paper (decision pending):** two complete 10-page versions — [`paper/manuscript/`](paper/manuscript/main.pdf)
+(A: method comparison and frontier with the original clinician model) and
+[`paper/manuscript_v5/`](paper/manuscript_v5/main.pdf) (B: corrected clinician model throughout, D re-anchored;
+recommended — see [run 7](results/run7_2026-10-06_corrected_ope/)). Figures in
 [`paper/figures_pub/`](paper/figures_pub/). Roadmap and progress: [docs/paper/tnnls_roadmap.md](docs/paper/tnnls_roadmap.md).
 
 | Question | Answer | Evidence |
