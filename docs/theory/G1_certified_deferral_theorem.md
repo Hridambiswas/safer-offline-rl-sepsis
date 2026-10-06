@@ -179,6 +179,25 @@ which A2 holds; the guard exceeds 1 there with probability ≤ δ, and otherwise
 definition. No monotonicity in η is needed.) A certificate whose robustness value satisfies $\eta^\star \le \eta_L$ rests on
 an assumption the data reject and should not be deployed.
 
+**Remark 7 (what the proof needs: an average, not a worst-case, condition).** The proof of Theorem 2
+uses A2(η) only to obtain, for the selected candidate,
+$$\text{A2}_{\text{avg}}(\eta):\qquad \mathbb E\big[\big(\min(\hat w(1+\eta)^{-K}, c) - 1\big)\,G'\big] \;\le\; \mathbb E\big[(w^\star - 1)\,G'\big] = V(\hat\pi) - V(\pi_b),$$
+i.e. that the deflated, truncated computed weights do not overstate the improvement *on average*. The
+worst-case bound $\pi_b \le (1+\eta)\hat\pi_b$ implies it pointwise but is far stronger: in the simulator
+(where $\pi_b$ is known) the largest ratio $\pi_b/\hat\pi_b$ at visited changed decisions exceeded 10 in
+every dataset — rare doses are always mis-estimated by some factor — while no certificate deployed a worse
+policy. Theorem 2 therefore holds under A2$_{\text{avg}}(\eta)$, a one-dimensional condition about the
+selected candidate. The guard tests its outcome-free analogue ($G' \equiv 1$):
+$\mathbb E[\min(\hat w(1+\eta)^{-K}, c)] \le 1$. It can miss errors that correlate with outcomes — e.g. an
+inflation that grows with the number of changed decisions when survivors have longer stays (attempt 1) —
+which is why deferral, by keeping $K$ small, is the structural safeguard.
+
+**Corollary 6, average form.** Let $\eta_{\text{avg}}(c) = \inf\{\eta : \mathbb E[\min(\hat w(1+\eta)^{-K}, c)] \le 1\}$
+(the expectation is non-increasing in η). The guard is a level-δ test of this null at every η, so the
+inverted guard satisfies $\eta_L \le \eta_{\text{avg}}(c)$ with probability ≥ 1 − δ (up to the grid);
+and $\eta_{\text{avg}}(c) \le \eta_0$, the worst-case error, because A2($\eta_0$) implies the null. The
+inverted guard is thus a lower bound on the *average* per-decision error that matters for the certificate.
+
 ## 5. Corollaries and remarks
 
 - **Never an uncertified change.** If no candidate is certified the method returns the clinicians'
