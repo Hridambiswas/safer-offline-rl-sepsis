@@ -130,16 +130,17 @@ $\mathcal{B}$, and deploys the candidate only if the bound is non-negative.
 \label{alg:cert}
 \begin{algorithmic}[1]
 \REQUIRE candidates $\Pi$ (training data), held-out trajectories, confidence $\delta$, robustness $\eta$,
-truncation grid $\mathcal{C}$
+truncation grid $\mathcal{C}$ with largest element $c_{\max}$
 \STATE split the held-out trajectories at random into halves $\mathcal{A}$, $\mathcal{B}$
 \STATE for each trajectory and candidate: weight $\hat w_i$ (with $\pihat$) and number of changed
 decisions $K_i$
-\STATE on $\mathcal{A}$: $(\hat\pi, \hat c) \leftarrow \arg\max_{\Pi\times\mathcal{C}}$ of the
-$(1-\delta)$ lower bound of $\E[X^\eta]$ \hfill (any rule is valid)
+\STATE guard of $\pi$ on a half $\mathcal{H}$: $U_{\mathcal{H}}(\pi) \leftarrow (1-\delta)$ lower bound of
+$\E[\min(\hat w(1+\eta)^{-K}, c_{\max})]$ on $\mathcal{H}$
+\STATE on $\mathcal{A}$: $(\hat\pi, \hat c) \leftarrow \arg\max$ of the $(1-\delta)$ lower bound of
+$\E[X^\eta]$ over $\{\pi \in \Pi : U_{\mathcal{A}}(\pi) \le 1\} \times \mathcal{C}$
 \STATE on $\mathcal{B}$: $L_{\mathcal{B}} \leftarrow$ betting lower bound~\cite{waudbysmith2024estimating}
 of $\E[X^\eta(\hat\pi,\hat c)]$ at level $1-\delta$
-\STATE guard: $U \leftarrow (1-\delta)$ lower bound of $\E[\min(\hat w(1+\eta)^{-K}, \hat c)]$ on $\mathcal{B}$
-\IF{$L_{\mathcal{B}} \ge 0$ \AND $U \le 1$}
+\IF{$L_{\mathcal{B}} \ge 0$ \AND $U_{\mathcal{B}}(\hat\pi) \le 1$}
 \STATE \textbf{deploy} $\hat\pi$; certified mortality change $\le -100\,L_{\mathcal{B}}/30$ pp
 \ELSE
 \STATE \textbf{deploy} $\pib$ (defer at every decision)
@@ -189,8 +190,9 @@ grows as the policy changes fewer decisions.
 \end{corollary}
 
 \textbf{A falsification guard.} Under Assumption~\ref{as:known}, $\E[\min(\hat w, c)] \le 1$ for every
-candidate. A lower confidence bound above 1 (line~5) proves from the data that the clinician model
-mis-states the probabilities of the doses this candidate favours; the candidate is then not deployed.
+candidate. A lower confidence bound above 1 (line~3) proves from the data that the clinician model
+mis-states the probabilities of the doses this candidate favours; such a candidate is neither selected
+(line~4) nor deployed (line~6).
 The guard can only remove certifications, so it preserves validity. Under A2($\eta$) the inequality
 $\E[\min(\hat w(1+\eta)^{-K}, c)] \le 1$ holds for \emph{every} $c$, and truncation at a small $c$ hides
 inflated weights, so the guard should be computed at the largest truncation level whatever $c$ the bound
