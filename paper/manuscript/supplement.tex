@@ -208,6 +208,65 @@ $\alpha = \alpha^*$ and the reduction at $\lambda = 0$ held without violation; t
 $\max_s\alpha^*/\E[\alpha^*]$ had median 2.2, the factor of pessimism that B saves over a global $\alpha$.
 
 
+\section{Analysis history and pre-registration}
+
+Every certification protocol was committed to the project repository before it was run; the commit
+identifiers below can be checked in its history (times in IST). The confirmatory analysis of the paper is
+the final protocol; all earlier analyses are reported in Table~\ref{M-tab:attempts} of the main text.
+
+\begin{table}[h]
+\centering
+\caption{Registration and outcome of every certification analysis}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Registered & Commit & Analysis & Outcome \\
+\midrule
+2026-10-05 17:06 & \texttt{9062e97} & analysis plan (attempt 1) & 5/5 ``certified'' with impossible bounds \\
+2026-10-05 17:19 & \texttt{aed9021} & Amendment 1 (attempt 2: $\eta = 0.05$, guard, deferral) & 0/5; bounds $+0.37$ to $+1.04$ pp \\
+2026-10-05 21:19 & \texttt{14adade} & Amendment 2 (cross-fitting, $\eta = 0.02$) & 0/10; guard blocked 10/10 \\
+2026-10-05 21:49 & \texttt{0e05530} & Amendment 3 (post hoc: guard in selection) & 7/10 at $\eta = 0.02$; none robust \\
+2026-10-05 22:20 & \texttt{7281e8f} & guard inversion (diagnostic) & $\eta_L = 0.070$--$0.080$; 0/18 robust \\
+2026-10-06 12:39 & \texttt{5b7a00b} & clinician-model study (choice by NLL) & V5 chosen \\
+2026-10-06 12:51 & \texttt{1058794} & \textbf{final protocol (Amendment 4)} & \textbf{0/10; bounds $+0.13$ to $+0.20$ pp} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{The clinician model}
+
+The old clinician model was an MLP on the GRU state $z$ only, with a probability floor of $10^{-3}$. It
+was under-confident on the clinicians' most frequent decision, repeating the previous dose: it predicted it
+at 38.4\,\% of decisions on average, whereas clinicians repeat it at 56.6\,\%. A policy that favours
+repeating therefore has inflated importance weights. Variants were compared on the MIMIC-IV validation
+split; the choice rule (lowest log-likelihood loss of the clinicians' doses) was fixed before the study and
+uses no outcomes and no candidate policies.
+
+\begin{table}[h]
+\centering
+\caption{Clinician-model variants (MIMIC-IV validation split)}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Variant & Inputs & NLL & Accuracy & P(repeat): model / observed & Inverted guard $\eta_L$ \\
+\midrule
+V0 (old) & $z$ & 1.556 & 47.7\,\% & 0.384 / 0.566 & 0.0625 \\
+V1 & $z$, floor $10^{-6}$ & 1.550 & 47.7\,\% & 0.389 / 0.566 & 0.0550 \\
+V2 & $z$ + previous dose & 1.324 & 58.5\,\% & 0.553 / 0.566 & 0.0075 \\
+V3 & V2 + features + mask & 1.306 & 58.9\,\% & 0.557 / 0.566 & 0.0025 \\
+V4 & V3, 256 units, 3 layers & 1.303 & 58.8\,\% & 0.542 / 0.566 & 0.0025 \\
+\textbf{V5 (chosen)} & 5 $\times$ V4 ensemble & \textbf{1.287} & \textbf{59.2\,\%} & 0.548 / 0.566 & $\le 0.0025$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Where the most conservative candidates would act}
+
+In the final protocol no candidate was certified. The candidates selected on half $\mathcal{A}$ (one per
+fold and seed) would change 0.13--0.46\,\% of the decisions on MIMIC-IV test (1--4\,\% of stays), in stable,
+well-covered states: median SOFA 1 (5 over all decisions), median mean arterial pressure 80 mmHg (76),
+a vasopressor running at 41\,\% of these decisions (23\,\%). There they shift the dose distribution
+slightly towards lower vasopressor doses (mean shift of the expected vasopressor bin $-0.008$ to $-0.023$)
+and leave fluids essentially unchanged.
+
 \section{Additional results}
 
 \begin{table}[h]
