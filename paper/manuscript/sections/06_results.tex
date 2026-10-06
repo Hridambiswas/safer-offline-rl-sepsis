@@ -19,25 +19,27 @@ more favourable than the truth by 0.4--2.1 pp and its 95\,\% interval covers the
 from the \emph{estimated} clinician model, the true clinician policy reads $-1.24$ pp instead of 0. The
 error comes from the behaviour model, not from sampling, so a narrow interval offers no protection.
 
-\textbf{The certificate is valid in every setting.} Across all robustness levels, candidate families and
-certification-set sizes, 27 certificates were issued and none deployed a policy that is truly worse than
-the clinicians (Fig.~\ref{fig:sim}c; required rate $\le 5\,\%$). Without robustness ($\eta = 0$) the guard
-rejected the candidate in every dataset of the full candidate family (60--100\,\% for the Amendment-1
-deferral family): with an estimated clinician model, the plain certificate is not
-trustworthy and the data reveal it. Power is governed by $\eta$: at $\eta = 0.01$ the certificate certified
-50\,\%, 80\,\% and 80\,\% of datasets at 1{,}500, 5{,}000 and 20{,}000 stays, with true gains of 4.8--5.8 pp
-when it did; at $\eta = 0.02$, 10\,\% at 5{,}000 and 20{,}000 stays; at $\eta = 0.05$, never. Three of the
-27 certified bounds promised slightly more benefit than the truth (by 0.02--0.57 pp), all at
-$\eta = 0.01$, where these certificates' robustness values were barely above it (0.010--0.015) --- consistent with
-Theorem~\ref{thm:robust}, whose magnitude statement requires $\eta$ to cover the true per-decision error.
+\textbf{The certificate is valid and has power.} We ran the final rule (Algorithm~\ref{alg:cert}) with the
+216-candidate grid of the real-data analysis on fresh certification sets of 1{,}500, 5{,}000 and 20{,}000
+stays. Across $\eta \in \{0.01, 0.02, 0.05\}$, 58 certificates were issued and none deployed a policy that
+is truly worse than the clinicians (Fig.~\ref{fig:sim}c; required rate $\le 5\,\%$). At the primary
+$\eta = 0.02$ it certified 50\,\%, 80\,\% and 90\,\% of datasets, with true gains of 3.3--3.9 pp when it
+did (Fig.~\ref{fig:sim}b): the method certifies real improvements when they exist. The simulated clinician
+model sees the previous dose, and the stricter guard of the final rule never changed a decision relative to
+the earlier rules; without robustness ($\eta = 0$), the guard rejected the selected candidate in every
+dataset. Two of the 58 bounds, both at $\eta = 0.01$, promised 0.57 pp more benefit than the truth,
+consistent with Theorem~\ref{thm:robust}, whose magnitude statement requires $\eta$ to cover the clinician
+model's error. In every dataset the largest ratio $\pib/\pihat$ at the certified policies' changed decisions
+exceeded 17: the worst-case form of A2($\eta$) failed by an order of magnitude while the certificate stayed
+valid (Remark~\ref{rem:avg}).
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{fig3_simulator}
 \caption{Simulator (method validation, 10 datasets). (a) True mortality difference to the clinicians and
-WDR estimate; $\dagger$: ESS $< 30$. (b) Share of datasets in which a policy was certified, by
-certification-set size and robustness $\eta$. (c) Share of datasets in which the certificate deployed a
-truly worse policy; the allowed rate is $\delta = 0.05$.}
+WDR estimate; $\dagger$: ESS $< 30$. (b) Share of datasets in which the final rule certified a policy, by
+certification-set size and robustness $\eta$. (c) Share of datasets in which it deployed a truly worse
+policy; the allowed rate is $\delta = 0.05$.}
 \label{fig:sim}
 \end{figure*}
 
