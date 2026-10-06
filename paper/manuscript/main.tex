@@ -39,14 +39,17 @@
 \title{Certified Deferral: Offline Reinforcement Learning for Sepsis Fluid and Vasopressor Dosing
 with a High-Confidence Guarantee of Never Being Worse than Clinicians}
 
-% Author list and affiliations: to be completed by the authors (Group 3 -- Sepsis Treatment Optimization).
-\author{\pending{Author names}%
-\thanks{\pending{Affiliations and corresponding author.}}%
+\author{Anjan~Bandyopadhyay, Hridam~Biswas, and Prayas~Senapati%
+\thanks{A. Bandyopadhyay is with \pending{affiliation to follow} (e-mail:
+anjan.bandyopadhyayfcs@kiit.ac.in). H. Biswas and P. Senapati are with the Kalinga Institute of
+Industrial Technology (KIIT), Bhubaneswar, India (e-mail: hridambiswas2005@gmail.com;
+senapatiprayash56@gmail.com). \pending{Corresponding author.}}%
 \thanks{Code, documentation and aggregate results:
 \url{https://github.com/Hridambiswas/safer-offline-rl-sepsis}. Patient-level data are not shared
 (PhysioNet data use agreement).}}
 
-\markboth{IEEE Transactions on Neural Networks and Learning Systems (draft)}{Certified Deferral for Sepsis Dosing}
+\markboth{IEEE Transactions on Neural Networks and Learning Systems (draft)}%
+{Bandyopadhyay \MakeLowercase{\textit{et al.}}: Certified Deferral for Sepsis Dosing}
 
 \maketitle
 
@@ -57,14 +60,15 @@ a policy that reweights the clinicians' dose only in well-covered states with a 
 advantage, defers to the clinician elsewhere, and is deployed only if a held-out confidence bound
 certifies it. We prove that the deployed policy is worse than current practice with probability at most
 $\delta$, also when the clinician model errs by up to $\eta$ per decision, and give a data-driven lower
-bound on that error; we also prove lower-bound properties of a coverage-adaptive and a dose-aware
-conservative Q-learning regulariser. On MIMIC-IV (30{,}368 ICU stays) with external validation on eICU
+bound on that error. On MIMIC-IV (30{,}368 ICU stays) with external validation on eICU
 (17{,}489 stays), sixteen learned policies retain at most 26 effective patients and none is
 distinguishable from the clinicians; certified deferral traces a deviation--benefit frontier that remains
-estimable with thousands. In pre-registered analyses no improvement could be certified, with 1{,}519 or,
-by cross-fitting, 6{,}074 certification stays, and the method deployed the clinicians' policy
-(non-inferior on MIMIC-IV and eICU). Inverting the certificate's guard shows that the clinician model errs
-by at least 7\,\% per decision, more than any certificate tolerates. In a simulator with known ground
+estimable with thousands. In pre-registered analyses the certificate first exposed a flaw in the
+clinician model: inverting its guard showed an error of at least 7\,\% per decision, traced to a model
+that ignored the previous dose. With the model corrected, the final pre-registered analysis on 6{,}074
+certification stays detected no misspecification and certified the most conservative deferral policies to
+be at most 0.2 pp worse than the clinicians, but no improvement, so the method deployed current practice.
+In a simulator with known ground
 truth the certificate never deployed a worse policy (0 of 27), whereas off-policy confidence intervals
 covered the truth in at most 20\,\% of datasets.
 \end{abstract}
