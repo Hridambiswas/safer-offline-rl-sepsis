@@ -112,3 +112,26 @@ It validates the *method*: the frontier is a faithful map, OPE intervals alone a
 behaviour-model error, and the certificate never deployed a harmful policy while retaining power when η is
 realistic. It says nothing about the size of real clinical benefit: the simulator was designed with a
 known flaw in the simulated clinicians, and its numbers are never mixed with the MIMIC-IV / eICU results.
+
+## Validation of the final certification rule (s20, run 2026-10-06)
+
+Same 10 datasets, support models and learner as above; the 216-candidate grid of the final real-data
+protocol; three rules compared on fresh certification sets of 1,500 / 5,000 / 20,000 stays: Amendment 2
+(guard at the selected truncation on half B only), Amendment 3 (also in selection) and the final rule
+(guard at the largest truncation c = 50 in selection and certification). Results:
+[`results/simulator/final_rule/`](../../results/simulator/final_rule/).
+
+| η | Power at 1.5k / 5k / 20k stays (final rule) | Truly worse deployed | True gain when certified |
+|---|---|---|---|
+| 0.01 | 50 % / 80 % / 80 % | 0 | −4.4 to −5.7 pp |
+| **0.02 (primary)** | **50 % / 80 % / 90 %** | **0** | **−3.3 to −3.9 pp** |
+| 0.05 | 20 % / 30 % / 100 % | 0 | −3.9 to −4.6 pp |
+
+- **Validity:** 58 certificates, none truly worse; 2 bounds (both at η = 0.01) overstated the gain by
+  0.57 pp.
+- **No cost of the stricter guard here:** the three rules made identical decisions in every dataset — the
+  simulated clinician model sees the previous dose, so the guard never needed to act.
+- **The worst-case assumption is far too strong:** at the certified policies' changed decisions the largest
+  ratio π_b / π̂_b exceeded 17 in every dataset (rare doses are always mis-estimated by some factor), yet no
+  certificate deployed a worse policy — the proof needs only an average, outcome-weighted condition
+  (Remark 7 of the theory).
