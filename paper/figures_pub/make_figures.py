@@ -179,8 +179,15 @@ def fig3():
     ax.set_xlabel("Δ mortality vs clinicians (pp)")
     ax.set_title("(a) truth vs off-policy estimate", loc="left")
     ax.legend(loc="lower right", fontsize=6)
-    # (b) power and (c) validity of the certificate ('full' family)
-    f = C[C["family"] == "full"].copy()
+    # (b) power and (c) validity of the certificate: the final rule (s20) when available, else the
+    #     'full' candidate family of s13
+    fp = RES / "simulator_final" / "rules.csv"
+    if fp.exists():
+        f = pd.read_csv(fp)
+        f = f[f["rule"] == "final"].copy()
+        f["true_dMort_deployed_pp"] = f["true_dMort_deployed_pp"].fillna(0.0)
+    else:
+        f = C[C["family"] == "full"].copy()
     f["worse"] = f["certified"] & (f["true_dMort_deployed_pp"] > 0)
     agg = f.groupby(["eta", "n_cert"]).agg(power=("certified", "mean"), wrong=("worse", "mean"),
                                            n_cert_true=("certified", "sum"), reps=("rep", "nunique"))
