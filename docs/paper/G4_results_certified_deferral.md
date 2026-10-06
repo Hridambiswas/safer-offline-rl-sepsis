@@ -154,3 +154,48 @@ per-decision error**. A certificate is trustworthy only if its robustness value 
 3. Two practical rules follow and belong in the method: evaluate the guard at the largest truncation level,
    and deploy a certificate only if its robustness value exceeds the inverted guard η_L. Better-specified
    clinician models — the bottleneck — are the route to certifiable improvement.
+
+## Clinician-model study (s17; choice pre-specified by validation log-likelihood)
+
+| Model | Inputs | Validation NLL | Accuracy | P(repeat previous dose): model vs observed | Inverted guard η_L (non-deferring reference) |
+|---|---|---|---|---|---|
+| V0 (used until Amendment 3) | GRU state z | 1.556 | 47.7 % | 0.384 vs 0.566 | 0.0625 |
+| V2 | z + previous dose | 1.324 | 58.5 % | 0.553 vs 0.566 | 0.0075 |
+| **V5 (chosen)** | z + previous dose + features + mask, 5-member ensemble | **1.287** | **59.2 %** | 0.548 vs 0.566 | **≤ 0.0025** |
+
+The old clinician model never saw the previous dose directly and was under-confident on the most common
+decision — repeating it. That is the error the inverted guard measured (≥ 7 % per decision in the folds).
+
+## Final protocol (Amendment 4) — confirmatory (run 2026-10-06)
+
+Plan: [final protocol](analysis_plan_G4.md) (committed 12:51 IST, before the run); code:
+`pipeline/s18_final_certification.py`; results: `results/run6_2026-10-06_final/`.
+
+**F1 — 0 of 10 pairs certified at η = 0.02 (and 0 at 0.01 and 0.05).** The guard passed for all 216
+candidates in all 10 pairs: the data no longer reject the clinician model. Selection chose the most
+conservative candidates (τ = 10–30; n_min at the 90th, margin at the 95th training percentile;
+0.02–0.05 changed decisions per stay). Their half-B certificates (6,074 stays) state that they are at most
+**+0.13 to +0.20 pp worse** than the clinicians — the tightest bounds of any analysis, but no improvement
+(robustness value η* = 0: not certified even at η = 0).
+
+**F2 / F3 — deployed policy = the clinicians' policy in every pair**: Δ = 0 on MIMIC-IV test, eICU and
+eICU all hospitals (non-inferior, not superior, by construction).
+
+**Where the candidates would act (s19, descriptive, MIMIC-IV test).** 0.13–0.46 % of decisions (1–4 % of
+stays), in stable, well-covered states (median SOFA 1 vs 5 overall, MAP 80 vs 76 mmHg, vasopressor
+running 41 % vs 23 %), shifting towards slightly lower vasopressor doses.
+
+## Summary of all certification analyses
+
+| Analysis | Clinician model | Guard | Certification stays | Certified | Bound on Δ mortality (pp) |
+|---|---|---|---|---|---|
+| Attempt 1 | old | none | 1,519 | 5 / 5 (invalid) | −75 to −46 (impossible) |
+| Attempt 2 (Amendment 1) | old | selected c, half B | 1,519 | 0 / 5 | +0.37 to +1.04 |
+| Amendment 2 (cross-fit) | old | selected c, half B | 6,074 | 0 / 10 | guard blocked 10 / 10 |
+| Amendment 3 (post hoc) | old | selected c, halves A + B | 6,074 | 7 / 10 | −3.6 to −1.7, none robust (η* ≤ 0.055 < η_L 0.070–0.080) |
+| **Final (Amendment 4)** | **corrected (V5)** | **c = 50, halves A + B** | **6,074** | **0 / 10** | **+0.13 to +0.20** |
+
+**Conclusion (final).** No improvement over the clinicians is certifiable on MIMIC-IV with ≈ 6,000
+certification stays. Every earlier "certificate" was an artefact of the clinician model's error, and the
+certificate's own diagnostics found it. With that error removed, the method behaves as designed and
+certifies only non-inferiority within 0.2 pp for policies that change a few decisions in a hundred stays.
