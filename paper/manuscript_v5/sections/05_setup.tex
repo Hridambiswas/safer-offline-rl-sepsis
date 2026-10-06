@@ -1,0 +1,86 @@
+\section{Experimental Setup}
+\label{sec:setup}
+
+\subsection{Data}
+\textbf{Cohorts.} MIMIC-IV v3.1~\cite{johnson2023mimiciv} (development; one Beth Israel Deaconess hospital)
+and eICU-CRD v2.0~\cite{pollard2018eicu} (external validation; 197 US hospitals). Adult ICU stays meeting
+Sepsis-3~\cite{singer2016third} (suspected infection and an acute SOFA increase of at least 2), first ICU
+stay per patient, observed from 24\,h before to 48\,h after onset in 4-h windows, at least 3 usable
+windows. Table~\ref{tab:cohort} summarises the cohorts. MIMIC-IV is split 70/10/20 by patient into
+training, validation and test sets. Because many eICU hospitals do not chart intravenous fluids, the
+primary external analysis uses the 57 hospitals with at least 10 sepsis stays and fluids charted for at
+least half of them; all 197 hospitals are a sensitivity analysis.
+
+\begin{table}[t]
+\centering
+\caption{Cohorts}
+\label{tab:cohort}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+ & Stays & 4-h steps & Steps/stay & Mortality \\
+\midrule
+MIMIC-IV (all) & 30{,}368 & 346{,}705 & 11.4 & 27.0\,\% (90-day) \\
+\quad of which test & 6{,}073 & & & 27.0\,\% \\
+eICU, 57 hospitals & 7{,}917 & 88{,}501 & 11.2 & 21.5\,\% (hospital) \\
+eICU, 197 hospitals & 17{,}489 & 196{,}658 & 11.2 & 21.2\,\% (hospital) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Methods compared}
+All methods share the encoder, features, action grid and splits. \emph{Rules}: random, maximal dose, most
+frequent dose. \emph{Clinicians}: the calibrated clinician model. \emph{Baselines}: behaviour cloning,
+Dueling double DQN~\cite{raghu2017deep}, AI Clinician~\cite{komorowski2018artificial} (750 clustered
+states, policy iteration), CQL with $\alpha = 0.1$~\cite{kaushik2022conservative}, factored
+CQL~\cite{tang2022leveraging}, discrete BCQ~\cite{fujimoto2019benchmarking}, discrete
+IQL~\cite{kostrikov2022offline} and SPIBB-DQN~\cite{laroche2019safe}. \emph{Ablation ladder}: GRU encoder
+$\to$ ensemble $\to$ +A $\to$ +B (density, ensemble and bound-matched variants) $\to$ +C $\to$ dead-end
+filter $\to$ D. Hyper-parameters ($\kappa$, $\delta_D$, $\tau$, checkpoints) are selected on validation
+fitted-Q evaluation only. Every learned method is trained with 5 seeds.
+
+\subsection{Off-policy evaluation}
+We report weighted importance sampling (WIS)~\cite{precup2000eligibility}, fitted-Q evaluation
+(FQE)~\cite{le2019batch} and weighted doubly robust (WDR)~\cite{thomas2016data} estimates on the
+undiscounted outcome, converted to mortality by~\eqref{eq:value}, with the corrected clinician model of
+Section~\ref{sec:cert-results} as behaviour policy (an ensemble on the GRU state, the previous dose, the
+current features and the measurement mask, calibrated by temperature scaling~\cite{guo2017calibration};
+five-fold cross-fitted on eICU); D is anchored to the same model. Results with the original clinician model
+are in the supplementary material. Three choices follow the recommendations
+of~\cite{gottesman2019guidelines,luo2024reinforcement}:
+(i) each method is compared with the clinicians' policy \emph{under the same estimator}, removing the
+estimator's common bias; (ii) 95\,\% confidence intervals combine a paired patient bootstrap with the
+spread across seeds (percentiles of $\bar\Delta^{(b)} + \sqrt{s^2/K}\,t_{K-1}$; this restored the nominal
+coverage, 95.5--97.1\,\% in a simulation, against 68--95\,\% for the bootstrap alone); (iii) every
+estimate carries its effective sample size (ESS), and estimates with ESS $< 30$ are flagged ($\dagger$)
+and not ranked. Safety is reported as the share of out-of-distribution doses, of extreme doses and of
+decisions in states flagged as dead ends.
+
+\subsection{Pre-registered certification}
+Every certification protocol was committed to the project repository before it was run (history and
+commit identifiers in the supplementary material). The confirmatory analysis is the final protocol. The
+24{,}295 development stays are split into two patient folds; for each fold every model --- encoder,
+clinician model, coverage, dead-end network and the ensemble with five seeds --- is fitted on the other
+fold, and 216 candidates are built ($\tau \in \{1, 2, 3, 5, 10, 30\}$; $n_{\min}$ and the margin $m$ at
+training quantiles; $\kappa \in \{0, 1\}$; $\delta_D \in \{0.5, 0.8\}$). Each fold is divided into a
+selection and a certification half of about 6{,}000 stays. The clinician model is an ensemble of five
+networks on the GRU state, the previous dose, the current features and the measurement mask, chosen by
+validation log-likelihood before the protocol was registered. Algorithm~\ref{alg:cert} is run with
+$\delta = 0.05$, $\eta = 0.02$ (sensitivity: 0.01, 0.05), truncation grid $\{1.5, 2, 3, 5, 10, 20, 50\}$
+and the betting bound. Endpoints: the certificate of each of the 10 (fold, seed) pairs, and the deployed
+policy's mortality difference to the clinicians on MIMIC-IV test and eICU, non-inferior if the upper
+95\,\% bound is below $+1.0$ pp. The earlier analyses, with the original clinician model, are reported in
+Section~\ref{sec:cert-results} as evidence for the rules of the final protocol.
+
+\subsection{Simulator}
+\label{sec:sim-setup}
+To check the method against ground truth we built a sepsis simulator with the same decision structure
+(4-h steps, 18 steps, the same $5\times5$ dose grid, $\pm 15$ outcome) and hidden physiology: shock
+severity that recovers unless hypotension persists, volume status, fluid responsiveness (60\,\% of
+patients) and vasopressor sensitivity. Fluids raise blood pressure only in responsive, hypovolaemic
+patients; overload worsens organ function. The simulated clinicians are stochastic, confounded by
+severity, and give more fluid to hypotensive patients whatever their volume status, a known room for
+improvement. The hazard intercept is set so that the clinicians' mortality is 27.5\,\%, as in MIMIC-IV. Each
+of 10 independent datasets has 10{,}000 training, 3{,}000 validation and 5{,}000 test stays; the support
+models are fitted exactly as on real data, and every policy's true mortality is measured on 20{,}000
+fresh simulated patients. Certificates are computed on fresh certification sets of 1{,}500, 5{,}000 and
+20{,}000 stays. Simulator results validate the method only and are never combined with clinical results.
