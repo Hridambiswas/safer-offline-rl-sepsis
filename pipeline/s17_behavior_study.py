@@ -155,8 +155,13 @@ def main():
                          inputs(spec["input"], Zva, va))
         set_seed(0)
         m = BehaviorModel(Str.shape[-1], b, dev, seed=0)
-        fit = m.fit(Str, tr, Ses, es, log=lambda *_: None)
-        torch.save(m.state_dict(), model_dir / f"{name}.pt")
+        f = model_dir / f"{name}.pt"
+        if f.exists():                                     # resume: reuse a model fitted earlier
+            m.load_state_dict(torch.load(f, map_location=dev, weights_only=False))
+            fit = {"temperature": m.temperature}
+        else:
+            fit = m.fit(Str, tr, Ses, es, log=lambda *_: None)
+            torch.save(m.state_dict(), f)
         P = m.proba(Sva)
         probs[name], cfgs[name] = P, (spec, b)
         rows.append({"variant": name, **spec, "temperature": fit["temperature"],
@@ -174,15 +179,19 @@ def main():
     for s in range(5):
         set_seed(s)
         m = BehaviorModel(Str.shape[-1], b, dev, seed=s)
-        m.fit(Str, tr, Ses, es, log=lambda *_: None)
-        torch.save(m.state_dict(), model_dir / f"V5_member{s}.pt")
+        f = model_dir / f"V5_member{s}.pt"
+        if f.exists():
+            m.load_state_dict(torch.load(f, map_location=dev, weights_only=False))
+        else:
+            m.fit(Str, tr, Ses, es, log=lambda *_: None)
+            torch.save(m.state_dict(), f)
         members.append(m.proba(Sva))
     probs["V5"] = np.mean(members, 0).astype(np.float32)   # arithmetic mean of calibrated members
     variants["V5"] = {**spec, "ensemble": 5, "ensemble_of": base}
     rows.append({"variant": "V5", **variants["V5"], "minutes": round((time.time() - t0) / 60, 1)})
     print(f"  V5 (ensemble of {base}) fitted", flush=True)
 
-    vt = tr["valid"] > 0
+    vt = tr_all["valid"] > 0
     pib_tr = np.load(path(cfg, "processed", ds, "pib_train.npy"))
     S_tr = mu_tr - 1.0 * sd_tr
     adv_q95 = float(np.quantile((S_tr.max(-1) - (pib_tr * S_tr).sum(-1))[vt], 0.95))
