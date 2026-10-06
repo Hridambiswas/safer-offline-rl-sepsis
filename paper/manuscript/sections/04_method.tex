@@ -201,8 +201,9 @@ uses.
 \begin{corollary}[Inverting the guard]\label{cor:invert}
 For a candidate and truncation chosen on $\mathcal{A}$, the guard on $\mathcal{B}$ is a level-$\delta$
 test of A2($\eta$); hence, over a grid of $\eta$ values, $\eta_L = \min\{\eta : \text{guard}(\eta) \le 1\}$
-is a $(1-\delta)$ lower confidence bound on the clinician model's per-decision error, up to the grid
-resolution. A certificate with
+is a $(1-\delta)$ lower confidence bound, up to the grid resolution, on the clinician model's average
+per-decision error $\eta_{\mathrm{avg}}$ --- the smallest $\eta$ at which the guard's null holds --- which never
+exceeds its worst-case error. A certificate with
 robustness value $\eta^\star \le \eta_L$ rests on an assumption the data reject and is not deployed.
 \end{corollary}
 
@@ -211,6 +212,16 @@ The proof of Theorem~\ref{thm:robust} uses A2($\eta$) only at the decisions the 
 doses it can choose, so the theorem holds under $\pib(a\mid s) \le (1+\eta)\pihat(a\mid s)$ for
 $s \in C$, $a \in \Asafe(s)$ only. A policy that defers needs the clinician model to be accurate only
 where it acts.
+\end{remark}
+
+\begin{remark}[An average condition suffices]\label{rem:avg}
+The proof uses A2($\eta$) only to show that, for the selected candidate, the deflated and truncated
+weights do not overstate the improvement on average:
+$\E[(\min(\hat w(1+\eta)^{-K}, c) - 1)G'] \le V(\hat\pi) - V(\pib)$, with $G' = G - g_{\min}$.
+Theorem~\ref{thm:robust} holds under this much weaker condition. The worst-case bound fails for rare doses
+even with a good clinician model --- in the simulator the largest visited ratio $\pib/\pihat$ at changed
+decisions exceeded 17 in every dataset --- yet no certificate deployed a worse policy. The guard tests
+the condition's outcome-free analogue, $\E[\min(\hat w(1+\eta)^{-K}, c)] \le 1$.
 \end{remark}
 
 \begin{remark}
