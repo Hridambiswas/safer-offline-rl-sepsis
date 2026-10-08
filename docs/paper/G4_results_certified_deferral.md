@@ -200,7 +200,7 @@ certification stays. Every earlier "certificate" was an artefact of the clinicia
 certificate's own diagnostics found it. With that error removed, the method behaves as designed and
 certifies only non-inferiority within 0.2 pp for policies that change a few decisions in a hundred stays.
 
-## Re-evaluation with the corrected clinician model (s21–s22; sensitivity, authors' decision pending)
+## Re-evaluation with the corrected clinician model (s21–s22; adopted for the manuscript on 2026-10-08)
 
 All off-policy estimates of runs 3–4 used the original clinician model. s21 re-evaluated every saved
 policy with the corrected model (V5), changing nothing else; s22 rebuilt D anchored to the corrected model
@@ -218,7 +218,8 @@ policy with the corrected model (V5), changing nothing else; s22 rebuilt D ancho
   not certifiable (final protocol); the τ selected on validation: −0.20 [−0.49, +0.09] (test),
   −0.44 [−1.01, +0.13] (eICU).
 
-Two manuscript versions were prepared for the authors: `paper/manuscript/` (A: original clinician model
-for the method comparison and frontier) and `paper/manuscript_v5/` (B: corrected model throughout, D
-re-anchored; the old-model results and the artefact table in the supplement). Recommendation: B — one
-clinician model throughout, and the frontier claims of A do not survive a better clinician model.
+Two manuscript versions were prepared for the authors: A (original clinician model for the method
+comparison and frontier) and B (corrected model throughout, D re-anchored; the old-model results and the
+artefact table in the supplement). The authors chose B on 2026-10-08 — one clinician model throughout,
+and the frontier claims of A do not survive a better clinician model. B is now `paper/manuscript/`;
+A remains in the repository history.
