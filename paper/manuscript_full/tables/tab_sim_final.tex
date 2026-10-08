@@ -1,0 +1,24 @@
+\begin{table}[t]
+\centering
+\caption{Simulator: the final certification rule over 10 datasets per cell ($\delta = 0.05$, 216 candidates).
+Certified: share of datasets; worse: deployed policy truly worse than the clinicians; over: bound more
+optimistic than the truth; gain: true $\Delta$ mortality when certified (pp).}
+\label{tab:sim-final}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+$\eta$ & Stays & Certified & Worse & Over & Gain & Changed / stay \\
+\midrule
+0.01 & 1,500 & 50\,\% & 0\,\% & 0\,\% & $-4.37$ & 8.58 \\
+0.01 & 5,000 & 80\,\% & 0\,\% & 10\,\% & $-4.82$ & 13.91 \\
+0.01 & 20,000 & 80\,\% & 0\,\% & 10\,\% & $-5.75$ & 13.94 \\
+0.02 & 1,500 & 50\,\% & 0\,\% & 0\,\% & $-3.60$ & 0.75 \\
+0.02 & 5,000 & 80\,\% & 0\,\% & 0\,\% & $-3.26$ & 0.76 \\
+0.02 & 20,000 & 90\,\% & 0\,\% & 0\,\% & $-3.94$ & 1.04 \\
+0.05 & 1,500 & 20\,\% & 0\,\% & 0\,\% & $-4.59$ & 0.53 \\
+0.05 & 5,000 & 30\,\% & 0\,\% & 0\,\% & $-3.93$ & 0.61 \\
+0.05 & 20,000 & 100\,\% & 0\,\% & 0\,\% & $-4.10$ & 0.74 \\
+\bottomrule
+\end{tabular}
+\end{table}
