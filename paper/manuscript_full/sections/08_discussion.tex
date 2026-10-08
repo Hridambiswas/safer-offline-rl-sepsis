@@ -1,0 +1,52 @@
+\section{Discussion}
+\label{sec:discussion}
+
+\textbf{What is guaranteed.} With probability at least 95\,\%, and tolerating a per-decision error $\eta$
+of the clinician model at the decisions it changes, the deployed policy is not worse than current practice
+(Theorems~\ref{thm:cert}--\ref{thm:robust}). The guarantee does not depend on the accuracy of any
+off-policy estimate, on the selection rule, or on how many candidates were tried. In the final analysis it
+was met by deploying the clinicians' policy; the certified bounds add that the most conservative deferral
+policies are at most 0.2 pp worse than current practice.
+
+\textbf{The clinician model is part of the method.} Every failure we observed traces back to the
+estimated behaviour policy: selection exploited its error (attempt 1, cross-fitting with the old model),
+and a guard computed at a small truncation let the error through (the post hoc analysis). An error of a few
+percent per decision looks harmless for a 25-class classifier but compounds over the $\approx 11$
+decisions of a stay. Two inexpensive checks --- the guard at the largest truncation and its inversion into
+a lower bound on the error --- caught every failure and located its cause, a model that did not see the
+previous dose. We recommend reporting both for any certificate built on an estimated behaviour policy.
+Deferral helps twice: it compounds fewer decisions, and it needs the clinician model to be accurate only
+where the policy acts (Remark~\ref{rem:local}).
+
+\textbf{Why published improvements should be read with care.} The published methods reproduce the pattern
+of large but fragile estimates: point estimates between $-30$ and $+11$ pp, all resting on at most 17
+effective patients. The simulator explains it: a learner that changes most decisions can be truly better
+(CQL) or truly worse (behaviour cloning) without the data being able to tell.
+Certified deferral turns this critique~\cite{gottesman2019guidelines,jeter2019does,luo2024reinforcement}
+into a procedure that either certifies or abstains --- and on MIMIC-IV it abstains.
+
+\textbf{Limitations.} (i) No unmeasured confounding (Assumption~\ref{as:markov}) cannot be tested; the
+robustness value addresses errors of the clinician model, not confounding. (ii) The certificate is valid
+only if $\eta$ covers the clinician model's true error at the changed decisions; the data can bound this
+error from below (Corollary~\ref{cor:invert}) but never from above. (iii) The 4-h discretisation and the
+$5\times5$ dose grid coarsen clinical decisions~\cite{sun2025exploring}; both databases are from the
+United States, and MIMIC-IV is a single centre. (iv) The learner's components are justified in the
+tabular setting only. (v) The simulator validates the method, not the size of a clinical benefit. (vi) The dead-end network
+is weak at the first decisions of a stay (AUROC 0.51 on MIMIC-IV test), so the safety filter acts mainly
+later in the stay. (vii) On eICU most states are poorly covered (median $\hat n = 1$) and comorbidities are
+under-coded, so D mostly defers there. (viii) The concordance analysis and the audits were run on policies
+anchored to the original clinician model. (ix) A policy anchored to practice inherits practice's blind spots
+--- in the audits, fluid given to overloaded patients --- and a certificate that compares with practice
+cannot detect them.
+
+\section{Conclusion}
+\label{sec:conclusion}
+Offline RL for sepsis dosing should be judged by what can be guaranteed, not by what can be estimated.
+Certified deferral changes the clinicians' dose only where the data support it, certifies the change on
+held-out patients and otherwise returns current practice; it is never worse than the clinicians with high
+probability, also under an imperfect clinician model, and a simulator with known ground truth confirms the
+guarantee where off-policy intervals fail. On MIMIC-IV and eICU, sixteen learned policies were
+indistinguishable from the clinicians. After the certificate's own diagnostics exposed and corrected a
+flaw in the clinician model, the final pre-registered analysis certified non-inferiority within 0.2 pp but
+no improvement. Larger certification sets, richer behaviour models and prospective data are the routes to
+certifiable improvement.
