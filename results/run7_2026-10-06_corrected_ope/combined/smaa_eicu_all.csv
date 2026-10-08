@@ -1,0 +1,10 @@
+label,method,rank1_acceptability,mean_rank
+Clinicians (observed),clinicians,0.4189,2.9597
+"Ours (certified D, Theorem 1)",ours_cert,0.4189,2.9597
+Ours (final): + certified deferral D,ours_full,0.129,3.4454
++ dead-end filter (blueprint full),ours_ABC_DE,0.3407,3.4756
+CQL α=0.1 (Kaushik 2022; spec),cql_spec,0.0839,4.2753
+Dueling DDQN (Raghu 2017),ddqn,0.0075,5.4585
+Behaviour cloning,bc,0.02,5.8004
+SPIBB-DQN (Laroche 2019),spibb,0.0,6.9695
+AI Clinician (Komorowski 2018),ai_clinician,0.0,8.6559
