@@ -1,5 +1,7 @@
-% Supplementary material of the manuscript. Compile AFTER main.tex (it reads main.aux for the numbers
-% of theorems, equations and sections of the main text):
+% Supplementary material of the manuscript. It reads main.aux for the numbers of the main text's theorems,
+% equations and sections (package xr-hyper).
+% Overleaf: set Menu > Main document to supplement.tex; latexmkrc compiles main.tex first when needed.
+% Local: compile main.tex first, then supplement.tex, e.g.
 %   tectonic -X compile --keep-intermediates main.tex && tectonic -X compile supplement.tex
 \documentclass[journal,onecolumn]{IEEEtran}
 \usepackage{cite}
@@ -7,10 +9,15 @@
 \usepackage{newtxtext,newtxmath}
 \usepackage{booktabs}
 \usepackage{graphicx}
-\graphicspath{{../figures_pub/}}
+\graphicspath{{figures/}{../figures_pub/}}
 \usepackage{xr-hyper}
 \usepackage[hidelinks]{hyperref}
-\externaldocument[M-]{main}
+% declare main.aux as a dependency, so that Overleaf's latexmk builds main.tex first (see latexmkrc)
+\makeatletter
+\newcommand*{\addFileDependency}[1]{\typeout{(#1)}\@addtofilelist{#1}\IfFileExists{#1}{}{\typeout{No file #1.}}}
+\makeatother
+\newcommand*{\myexternaldocument}[2][]{\externaldocument[#1]{#2}\addFileDependency{#2.tex}\addFileDependency{#2.aux}}
+\myexternaldocument[M-]{main}
 
 \newtheorem{lemma}{Lemma}
 \newtheorem{proposition}{Proposition}
