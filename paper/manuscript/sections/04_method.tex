@@ -42,15 +42,17 @@ refinements: the conservatism weight depends on the state, and the push-down dis
 clinician's dose,
 \begin{multline}
 \min_Q\ \E_{(s,a)\sim\mathcal{D}}\Bigl[\alpha(s)\Bigl(\log\sum_{a'}\rho_\lambda(a'\mid a)\,e^{Q(s,a')} -
-Q(s,a)\Bigr)\Bigr] \ + \tfrac12\,\E_{(s,a,s')\sim\mathcal{D}}\bigl[(Q(s,a) - \hat{\mathcal{B}}\bar Q(s,a))^2\bigr],
+Q(s,a)\Bigr)\Bigr] \\ + \tfrac12\,\E_{(s,a,s')\sim\mathcal{D}}\bigl[(Q(s,a) - \hat{\mathcal{B}}\bar Q(s,a))^2\bigr],
 \label{eq:objective}
 \end{multline}
 with $\rho_\lambda(a'\mid a) \propto \exp(\lambda_f|f'-f| + \lambda_v|v'-v|)$, so that doses far from the
 clinician's are pushed down more, and
 \begin{equation}
+\begin{gathered}
 \hat\alpha(s) = \alpha_0\,\frac{u(s)}{\E_{s\sim\mathcal{D}}[u(s)]},\qquad
-u = \mathrm{clip}\Bigl(\frac{\alpha^*}{\E[\alpha^*]}, c_{\min}, c_{\max}\Bigr),\quad
-\alpha^*(s) = \frac{\varepsilon(s)}{D(s)},
+\alpha^*(s) = \frac{\varepsilon(s)}{D(s)},\\
+u = \mathrm{clip}\Bigl(\frac{\alpha^*}{\E[\alpha^*]}, c_{\min}, c_{\max}\Bigr),
+\end{gathered}
 \label{eq:alpha}
 \end{equation}
 which matches the caution to the local sampling error $\varepsilon(s)$ of the empirical Bellman operator
@@ -71,19 +73,22 @@ contributions; certified deferral below only needs some pessimistic score $S(s,a
 $\Asafe(s) = \{a : Q_D(s,a) > -\delta_D\}$ the doses that a dead-end network~\cite{fatemi2021medical}
 does not flag, and
 \begin{equation}
-C = \Bigl\{s : \hat n(s) \ge n_{\min},\ \max_{a\in\Asafe(s)} S(s,a) - \sum_a \pihat(a\mid s)\,S(s,a) > m\Bigr\}
+\begin{split}
+C = \Bigl\{s :{}& \hat n(s) \ge n_{\min},\\
+& \max_{a\in\Asafe(s)} S(s,a) - \sum_a \pihat(a\mid s)\,S(s,a) > m\Bigr\}
+\end{split}
 \label{eq:eligible}
 \end{equation}
 the \emph{eligible} states: well covered, with a pessimistic advantage above a margin $m \ge 0$ over the
 clinicians' average dose. The deferral policy with temperature $\tau > 0$ is
 \begin{equation}
 \pi_D(a\mid s) = \begin{cases}
-\pihat(a\mid s), & s \notin C \ \text{(defer)},\\[2pt]
+\pihat(a\mid s), & s \notin C,\\[2pt]
 \dfrac{\pihat(a\mid s)\,e^{S(s,a)/\tau}\,\1[a\in\Asafe(s)]}{\sum_{b\in\Asafe(s)}\pihat(b\mid s)\,e^{S(s,b)/\tau}}, & s \in C.
 \end{cases}
 \label{eq:deferral}
 \end{equation}
-On deferred decisions the clinician acts (Fig.~\ref{fig:deferral}a). Large $\tau$ stays close to practice; small $\tau$ approaches the
+On deferred decisions ($s \notin C$) the clinician acts (Fig.~\ref{fig:deferral}a). Large $\tau$ stays close to practice; small $\tau$ approaches the
 greedy safe dose. Different $(\tau, n_{\min}, m, \kappa, \delta_D)$ give a finite set of candidates $\Pi$,
 all built from training data.
 
