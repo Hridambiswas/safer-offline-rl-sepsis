@@ -1,18 +1,21 @@
 """
 Step 22 — The deviation–benefit frontier of D re-anchored to the corrected clinician model
-(descriptive; the authors decide whether it replaces the frontier of runs 3–4).
+(adopted for the manuscript on 2026-10-08: it replaces the frontier of runs 3–4).
 
 s21 re-evaluated every saved policy with the corrected clinician model (V5 of s17). The D policies of runs
 3–4 were anchored to the ORIGINAL clinician model (π_D ∝ π̂_b(old) e^{S/τ}) and evaluated with the same
 model, so that model's errors cancelled in the importance weights; evaluated with the corrected model the
-same policies rest on 8–15 effective patients — they were close to the old model, not to the clinicians.
+same policies rest on 7–15 effective patients — they were close to the old model, not to the clinicians.
 This step rebuilds D exactly as before (the same saved "+ A + B + C" Q-ensembles, the same κ, δ_D, n_min
 and τ per seed) but anchored to the corrected model, and evaluates it with the corrected model, the same
 estimators, bootstrap seeds and paired references as s21.
 
 Outputs: results/<ds>/evaluation_v5_reanchored/{runs/, summary_<split>.csv, ...}
+         results/<ds>/evaluation_v5_combined/summary_<split>.csv — the manuscript's tables: every method
+         from s21, with the rows of D replaced by the re-anchored D
 
-    python pipeline/s22_frontier_v5.py          # 5 workers (one per seed)
+    python pipeline/s22_frontier_v5.py            # 5 workers (one per seed)
+    python pipeline/s22_frontier_v5.py --combine  # only rebuild the combined tables
 """
 
 import argparse
@@ -103,12 +106,28 @@ def worker(cfg, seed, dev):
                   f"defer {row['defer_rate']:.3f}", flush=True)
 
 
+def combine(cfg):
+    """The manuscript's tables: every method of s21, with the rows of D replaced by the re-anchored D."""
+    ds = cfg["dataset"]
+    ev5, ev_re = path(cfg, "results", ds, "evaluation_v5"), path(cfg, "results", ds, "evaluation_v5_reanchored")
+    out_dir = path(cfg, "results", ds, "evaluation_v5_combined")
+    for f in sorted(ev5.glob("summary_*.csv")):
+        base, re_d = pd.read_csv(f), pd.read_csv(ev_re / f.name)
+        comb = pd.concat([base[~base["method"].isin(re_d["method"])], re_d], ignore_index=True)
+        comb.to_csv(out_dir / f.name, index=False)
+        print(f"  {out_dir / f.name}: {len(comb)} methods, D re-anchored", flush=True)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--seeds", type=int, nargs="*")
+    ap.add_argument("--combine", action="store_true", help="only rebuild the combined tables")
     ap.add_argument("--worker", action="store_true", help=argparse.SUPPRESS)
     args = ap.parse_args()
     cfg = load_config()
+    if args.combine:
+        combine(cfg)
+        return
     dev = device()
     if args.worker:
         for seed in args.seeds:
@@ -118,6 +137,7 @@ def main():
     if not run_workers(Path(__file__), seeds):
         sys.exit(1)
     s08.summarize(cfg, ev_dir=path(cfg, "results", cfg["dataset"], "evaluation_v5_reanchored"))
+    combine(cfg)
 
 
 if __name__ == "__main__":
