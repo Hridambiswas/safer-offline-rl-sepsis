@@ -41,9 +41,11 @@ fitted-Q evaluation only. Every learned method is trained with 5 seeds.
 \subsection{Off-policy evaluation}
 We report weighted importance sampling (WIS)~\cite{precup2000eligibility}, fitted-Q evaluation
 (FQE)~\cite{le2019batch} and weighted doubly robust (WDR)~\cite{thomas2016data} estimates on the
-undiscounted outcome, converted to mortality by~\eqref{eq:value}, with the original clinician model (an MLP
-on the GRU state, calibrated by temperature scaling~\cite{guo2017calibration}; cross-fitted on eICU) as
-behaviour policy. Three choices follow the recommendations
+undiscounted outcome, converted to mortality by~\eqref{eq:value}, with the corrected clinician model of
+Section~\ref{sec:cert-results} as behaviour policy (an ensemble on the GRU state, the previous dose, the
+current features and the measurement mask, calibrated by temperature scaling~\cite{guo2017calibration};
+five-fold cross-fitted on eICU); D is anchored to the same model. Results with the original clinician model
+are in the supplementary material. Three choices follow the recommendations
 of~\cite{gottesman2019guidelines,luo2024reinforcement}:
 (i) each method is compared with the clinicians' policy \emph{under the same estimator}, removing the
 estimator's common bias; (ii) 95\,\% confidence intervals combine a paired patient bootstrap with the
