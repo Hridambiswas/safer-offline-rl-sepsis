@@ -1,0 +1,22 @@
+split,method,TOPSIS,TOPSIS_rank,ESS,CI_width_pp,OOD_pct,CVaR,agreement_pct,deadend_pct,dMort_WDR_pp
+MIMIC-IV test,Dueling DDQN (Raghu 2017),0.596,19,2.905,17.486,38.451,-9.039,10.845,1.646,4.576
+MIMIC-IV test,AI Clinician (Komorowski 2018),0.566,20,2.387,29.257,49.969,-8.605,7.068,2.041,3.271
+MIMIC-IV test,CQL (Kaushik 2022),0.642,15,1.843,28.603,28.194,-8.768,14.015,1.775,-5.82
+MIMIC-IV test,Factored CQL (Tang 2022),0.631,17,3.814,32.753,25.874,-8.09,14.917,1.758,4.511
+MIMIC-IV test,Discrete BCQ,0.659,9,16.72,17.665,3.345,-9.537,37.843,2.516,4.958
+MIMIC-IV test,Discrete IQL,0.656,11,12.497,8.976,3.022,-10.041,42.178,2.765,1.777
+MIMIC-IV test,SPIBB-DQN,0.644,14,13.255,13.393,11.911,-8.382,28.575,2.619,0.187
+MIMIC-IV test,Ours: certified deferral (D),0.855,3,5123.174,0.578,2.149,-7.344,58.947,2.372,-0.197
+"eICU, 57 hospitals",Dueling DDQN (Raghu 2017),0.542,19,1.7,23.305,35.036,-5.368,10.541,3.228,5.386
+"eICU, 57 hospitals",AI Clinician (Komorowski 2018),0.491,20,1.83,40.658,42.58,-6.68,7.616,3.458,11.107
+"eICU, 57 hospitals",CQL (Kaushik 2022),0.586,9,1.583,24.283,26.229,-4.78,12.617,3.227,-3.114
+"eICU, 57 hospitals",Factored CQL (Tang 2022),0.58,13,1.235,37.32,25.065,-4.042,12.389,3.851,-0.875
+"eICU, 57 hospitals",Discrete BCQ,0.65,4,1.721,62.636,10.694,-7.07,26.021,5.891,-27.559
+"eICU, 57 hospitals",Discrete IQL,0.65,5,1.965,51.155,9.475,-7.659,28.86,6.903,-29.861
+"eICU, 57 hospitals",SPIBB-DQN,0.578,15,2.195,16.104,12.738,-4.311,28.359,4.717,2.629
+"eICU, 57 hospitals",Ours: certified deferral (D),0.634,6,2259.122,1.133,2.868,-4.149,46.787,4.503,-0.44
+"eICU, 197 hospitals",Dueling DDQN (Raghu 2017),0.382,8,1.495,42.096,58.059,-2.697,10.383,1.741,-8.137
+"eICU, 197 hospitals",AI Clinician (Komorowski 2018),0.167,9,2.776,90.25,64.936,-4.096,5.342,1.919,-2.542
+"eICU, 197 hospitals",CQL (Kaushik 2022),0.446,7,3.075,24.812,49.918,-1.643,13.259,1.787,1.327
+"eICU, 197 hospitals",SPIBB-DQN,0.491,5,14.192,16.439,11.099,-3.071,53.312,3.316,2.192
+"eICU, 197 hospitals",Ours: certified deferral (D),0.661,3,11883.138,0.663,2.264,-2.959,71.474,3.078,-0.322
