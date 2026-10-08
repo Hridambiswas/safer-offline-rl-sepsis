@@ -1,0 +1,7 @@
+# Overleaf: when supplement.tex is compiled, build main.tex first so that main.aux exists (package xr-hyper).
+add_cus_dep('tex', 'aux', 0, 'makeexternaldocument');
+sub makeexternaldocument {
+    if (!($root_filename eq $_[0])) {   # never the document being compiled (no infinite loop)
+        system("latexmk -cd -pdf \"$_[0]\"");
+    }
+}
