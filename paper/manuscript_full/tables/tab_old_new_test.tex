@@ -1,0 +1,24 @@
+\begin{table}[t]
+\centering
+\caption{D under the original and the corrected clinician model, MIMIC-IV test ($\Delta$ mortality in pp,
+WDR; ESS in patients)}
+\label{tab:old-new-test}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Anchored to & \multicolumn{2}{c}{original} & \multicolumn{2}{c}{original} & \multicolumn{2}{c}{corrected} \\
+Evaluated with & \multicolumn{2}{c}{original} & \multicolumn{2}{c}{corrected} & \multicolumn{2}{c}{corrected} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(l){6-7}
+D & $\Delta$ & ESS & $\Delta$ & ESS & $\Delta$ & ESS \\
+\midrule
+$\tau = 30$ & $-0.29$ & 1,023 & $+0.47$ & 15 & $-0.14$ & 5,415 \\
+$\tau = 10$ & $-0.35$ & 1,031 & $+1.96$ & 14 & $-0.18$ & 5,345 \\
+$\tau = 5$ & $-0.42$ & 1,031 & $+1.96$ & 12 & $-0.29$ & 5,163 \\
+$\tau = 3$ & $-0.67$ & 892 & $+0.40$ & 10 & $-0.36$ & 4,796 \\
+$\tau = 2$ & $-0.82$ & 560 & $-0.43$ & 9 & $-0.59$ & 4,157 \\
+$\tau = 1$ & $-0.55$ & 45 & $+1.31$ & 9 & $-0.79$ & 1,509 \\
+$\tau$ selected & $-0.70$ & 1,047 & $+3.10$ & 12 & $-0.20$ & 5,123 \\
+\bottomrule
+\end{tabular}
+\end{table}
