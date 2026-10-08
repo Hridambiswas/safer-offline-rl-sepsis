@@ -1,0 +1,23 @@
+label,method,rank1_acceptability,mean_rank
+Clinicians (observed),clinicians,0.6106,4.4094
+"Ours (certified D, Theorem 1)",ours_cert,0.6106,4.4094
+Ours (final): + certified deferral D,ours_full,0.0162,6.7754
++ dead-end filter (blueprint full),ours_ABC_DE,0.1047,7.4458
++ A + B (bound-matched),ours_AB_bound,0.0013,9.0685
+Discrete BCQ (Fujimoto 2019),bcq,0.048,9.3302
++ A + B + C,ours_ABC,0.0,9.4138
++ A + B (density),ours_AB_dens,0.0004,9.4827
++ ensemble,ours_ens,0.0158,9.9237
+CQL α=0.1 (Kaushik 2022; spec),cql_spec,0.004,10.138
+Most frequent dose,most_frequent,0.1634,10.572
+Discrete IQL (Kostrikov 2022),iql,0.0056,10.9191
++ GRU encoder,ours_gru,0.0162,11.0423
+Factored CQL (Tang 2022),factored_cql,0.005,11.679
++ A (shaped reward),ours_A,0.0,11.8583
+Behaviour cloning,bc,0.0071,11.9005
++ A + B (ensemble std),ours_AB_ens,0.0,12.7758
+SPIBB-DQN (Laroche 2019),spibb,0.0017,13.1052
+Dueling DDQN (Raghu 2017),ddqn,0.0,16.6451
+Random,random,0.0,19.5206
+AI Clinician (Komorowski 2018),ai_clinician,0.0,19.7764
+Always max dose,max_dose,0.0,21.8088
