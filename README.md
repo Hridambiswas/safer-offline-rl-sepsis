@@ -22,18 +22,18 @@ clinicians, behaviour cloning, Dueling DDQN (Raghu 2017), AI Clinician (Komorows
 (Kaushik 2022), Factored CQL (Tang 2022), discrete BCQ, discrete IQL, SPIBB-DQN, and the ablation
 ladder GRU → ensemble → A → B → C → dead-end filter → D.
 
-## Where things stand (2026-10-06)
+## Where things stand (2026-10-08)
 
-**Paper (decision pending):** two complete 10-page versions — [`paper/manuscript/`](paper/manuscript/main.pdf)
-(A: method comparison and frontier with the original clinician model) and
-[`paper/manuscript_v5/`](paper/manuscript_v5/main.pdf) (B: corrected clinician model throughout, D re-anchored;
-recommended — see [run 7](results/run7_2026-10-06_corrected_ope/)). Figures in
-[`paper/figures_pub/`](paper/figures_pub/). Roadmap and progress: [docs/paper/tnnls_roadmap.md](docs/paper/tnnls_roadmap.md).
+**Paper:** complete 10-page draft with a 5-page supplement in [`paper/manuscript/`](paper/manuscript/)
+([main text](paper/manuscript/main.pdf), [supplement](paper/manuscript/supplement.pdf)). Off-policy evaluation
+uses the corrected clinician model throughout, with D re-anchored to it (authors' decision, 2026-10-08;
+[run 7](results/run7_2026-10-06_corrected_ope/)). Figures in [`paper/figures_pub/`](paper/figures_pub/).
+Roadmap and progress: [docs/paper/tnnls_roadmap.md](docs/paper/tnnls_roadmap.md).
 
 | Question | Answer | Evidence |
 |---|---|---|
-| Does any learned policy beat the clinicians? | **No one can tell.** Sixteen learned policies (8 baselines, 8 ablations) rest on ≤ 26 effective patients; every 95 % CI is 12–55 pp wide and includes 0 | [run 3](results/run3_2026-10-05/REPORT.md), paper Fig. 5 |
-| How much improvement can the data support near current practice? | A few tenths of a pp: D at τ ≥ 2 moves ≤ 5 % of the clinicians' dose probability, estimated −0.3 to −0.8 pp, with hundreds to thousands of effective patients | paper Fig. 4 (τ frontier) |
+| Does any learned policy beat the clinicians? | **No one can tell.** Sixteen learned policies (8 baselines, 8 ablations) rest on ≤ 17 effective patients; every 95 % CI is 9–63 pp wide and includes 0 | [run 7](results/run7_2026-10-06_corrected_ope/), paper Table II |
+| How much improvement can the data support near current practice? | Estimated, not certified: a few tenths of a pp. D re-anchored to the corrected clinician model at τ ≥ 1 moves ≤ 9 % of the clinicians' dose probability; estimated −0.14 to −0.79 pp (MIMIC-IV test) and −0.02 to −1.90 pp (eICU) with 1,360–5,415 effective patients — the size of WDR's bias in the simulator | paper Fig. 4 (τ frontier), [run 7](results/run7_2026-10-06_corrected_ope/) |
 | Is D guaranteed not to be worse than the clinicians? | **Yes, with probability ≥ 95 %**, also with an imperfect clinician model (per-decision error ≤ η) | [Theorems 1–2](docs/theory/G1_certified_deferral_theorem.md) |
 | Can an improvement be certified on MIMIC-IV? | Not with 1,519 certification stays (pre-registered): 0 of 5 seeds; the method deploys the clinicians' policy, non-inferior on MIMIC-IV test (+0.02 [−0.31, +0.37] pp) and eICU (+0.13 [−0.19, +0.44] pp) | [G4 results](docs/paper/G4_results_certified_deferral.md), [run 4](results/run4_2026-10-05_certified/) |
 | With 4 × more data (cross-fitting, Amendment 2)? | **Still no.** 0 of 10 (fold, seed) pairs certified: selection picked a non-deferring candidate whose weights exploit the clinician model's error, and the guard blocked it 10 / 10 | [run 5](results/run5_2026-10-05_crossfit/), [G4 results](docs/paper/G4_results_certified_deferral.md) |
@@ -47,7 +47,7 @@ recommended — see [run 7](results/run7_2026-10-06_corrected_ope/)). Figures in
 patients, and otherwise returns current practice. On these data it returns current practice — and it
 can say why: the old clinician model's error (≥ 7 % per decision) caused every earlier "certificate"; with it corrected, the honest answer is non-inferiority within 0.2 pp and no certifiable improvement.
 
-Earlier runs, kept for the record: [run 1](results/run1_2026-10-02/REPORT.md) (first full run),
+Earlier runs, kept for the record (their off-policy estimates use the original clinician model): [run 1](results/run1_2026-10-02/REPORT.md) (first full run),
 [run 2](results/run2_2026-10-05/) (same-estimator Δ, ESS flags, τ frontier),
 [run 3](results/run3_2026-10-05/REPORT.md) (seed-combined CIs, [decision 0011](docs/decisions/0011-fqe-refit-noise.md)),
 [run 4](results/run4_2026-10-05_certified/) (pre-registered certificate). What can and cannot be claimed:
@@ -67,7 +67,8 @@ Earlier runs, kept for the record: [run 1](results/run1_2026-10-02/REPORT.md) (f
 ├── configs/default.yaml           every hyperparameter (follows the blueprint)
 ├── run_pipeline.py                runs / resumes the pipeline (--check, --smoke, --from)
 ├── START_PIPELINE.bat             double-click runner (Windows)
-├── pipeline/                      s01 download … s11 audits, s12 certificate, s13 simulator, s14–s16 cross-fit
+├── pipeline/                      s01 download … s11 audits, s12 certificate, s13 simulator, s14–s16 cross-fit,
+│                                  s17 clinician model, s18 final protocol, s19–s20 checks, s21–s22 corrected OPE
 ├── tests/                         CI coverage, certificate validity, tabular propositions
 ├── src/rlsepsis/
 │   ├── data/                      MIMIC-IV and eICU extraction, 4-h windows, preprocessing
@@ -91,7 +92,7 @@ Earlier runs, kept for the record: [run 1](results/run1_2026-10-02/REPORT.md) (f
 │   ├── results/                   evaluation figures (runs 2–4)
 │   └── simulator/                 simulator figures (method validation)
 ├── paper/
-│   ├── manuscript/                IEEE TNNLS LaTeX draft (sections, proofs appendix, references)
+│   ├── manuscript/                IEEE TNNLS manuscript: main text (10 pages) and supplement, LaTeX + PDF
 │   └── figures_pub/               publication figures (vector PDF) and the script that makes them
 └── results/
     ├── cohort/                    Table 1, dose bins, rewards, hospital filter (aggregate)
@@ -101,6 +102,7 @@ Earlier runs, kept for the record: [run 1](results/run1_2026-10-02/REPORT.md) (f
     ├── run4_2026-10-05_certified/ pre-registered certified deferral (attempts 1–2)
     ├── run5_2026-10-05_crossfit/  cross-fitted certification (Amendments 2–3) and the guard inversion
     ├── run6_2026-10-06_final/     final protocol (confirmatory): corrected clinician model, final rule
+    ├── run7_2026-10-06_corrected_ope/ the paper's evaluation: every method with the corrected clinician model
     ├── behavior_study/            which clinician model? (choice by validation log-likelihood)
     ├── simulator/                 simulator experiment (method validation only)
     └── training_logs/             per method and seed: validation curves and selected settings
