@@ -16,3 +16,26 @@ effective patients.
 
 `fig4_frontier` and `fig5_forest` use the evaluation with the corrected clinician model
 ([run 7](../../results/run7_2026-10-06_corrected_ope/), D re-anchored to it).
+
+## Figures of the full version ([`make_figures_ext.py`](make_figures_ext.py))
+
+| Figure | Shows |
+|---|---|
+| `figE01_actions` | clinicians' dose distribution on the 5 × 5 grid (MIMIC-IV training, eICU) |
+| `figE02_measured` | share of 4-h steps with each variable measured |
+| `figE03_hospitals` | eICU hospital quality filter |
+| `figE04_encoder` | GRU encoder pre-training curves |
+| `figE05_clinician_model` | clinician-model study: NLL, repeat-dose calibration, inverted guard |
+| `figE06_ess_tv` | effective sample size against distance from the clinicians, every policy |
+| `figE07_ablation` | ablation ladder: estimate, effective sample size, out-of-distribution doses |
+| `figE08_safety` | safety metrics of every learned policy |
+| `figE09_subgroups` | subgroup estimates for D (τ selected on validation) |
+| `figE10_eicu_hospitals` | hospital-level estimates for D on eICU |
+| `figE11_discordance` | observed mortality against dose deviation from each policy |
+| `figE12_concordance` | concordance odds ratios with placebo (policies of run 3) |
+| `figE13_audit` | guideline-anchored counterfactual audits (policies of run 3) |
+| `figE14_where_d_acts` | where the final protocol's candidates would change a decision |
+| `figE15_sim_final_rule` | simulator: power and true outcome of the final certification rule |
+| `figE16_old_vs_new` | D under the original and the corrected clinician model |
+| `figE17_rankings` | TOPSIS closeness and SMAA rank-1 acceptability |
+| `figE18_final_bounds` | certified upper bounds of the final protocol |
