@@ -28,7 +28,9 @@ ladder GRU → ensemble → A → B → C → dead-end filter → D.
 ([main text](paper/manuscript/main.pdf), [supplement](paper/manuscript/supplement.pdf)). Off-policy evaluation
 uses the corrected clinician model throughout, with D re-anchored to it (authors' decision, 2026-10-08;
 [run 7](results/run7_2026-10-06_corrected_ope/)). Figures in [`paper/figures_pub/`](paper/figures_pub/).
-For Overleaf, `python paper/make_overleaf_zip.py` builds an upload zip (IEEE two-column Transactions format).
+**Full version** without page limit — every analysis, 32 pages, 24 figures, 26 tables, all proofs — in
+[`paper/manuscript_full/`](paper/manuscript_full/) ([PDF](paper/manuscript_full/main.pdf)). For Overleaf,
+`python paper/make_overleaf_zip.py` builds an upload zip of each version (IEEE two-column Transactions format).
 Roadmap and progress: [docs/paper/tnnls_roadmap.md](docs/paper/tnnls_roadmap.md).
 
 | Question | Answer | Evidence |
@@ -69,7 +71,8 @@ Earlier runs, kept for the record (their off-policy estimates use the original c
 ├── run_pipeline.py                runs / resumes the pipeline (--check, --smoke, --from)
 ├── START_PIPELINE.bat             double-click runner (Windows)
 ├── pipeline/                      s01 download … s11 audits, s12 certificate, s13 simulator, s14–s16 cross-fit,
-│                                  s17 clinician model, s18 final protocol, s19–s20 checks, s21–s22 corrected OPE
+│                                  s17 clinician model, s18 final protocol, s19–s20 checks, s21–s22 corrected OPE,
+│                                  s23 rankings with the corrected clinician model
 ├── tests/                         CI coverage, certificate validity, tabular propositions
 ├── src/rlsepsis/
 │   ├── data/                      MIMIC-IV and eICU extraction, 4-h windows, preprocessing
@@ -94,7 +97,9 @@ Earlier runs, kept for the record (their off-policy estimates use the original c
 │   └── simulator/                 simulator figures (method validation)
 ├── paper/
 │   ├── manuscript/                IEEE TNNLS manuscript: main text (10 pages) and supplement, LaTeX + PDF
-│   └── figures_pub/               publication figures (vector PDF) and the script that makes them
+│   ├── manuscript_full/           full version, no page limit (32 pages, 24 figures, 26 tables), LaTeX + PDF
+│   ├── make_overleaf_zip.py       builds the Overleaf upload of each version
+│   └── figures_pub/               publication figures (vector PDF + PNG) and the scripts that make them
 └── results/
     ├── cohort/                    Table 1, dose bins, rewards, hospital filter (aggregate)
     ├── run1_2026-10-02/           report, tables, figures, OPE, TOPSIS/SMAA, concordance, audits
