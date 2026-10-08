@@ -43,7 +43,7 @@ with a High-Confidence Guarantee of Never Being Worse than Clinicians}
 \thanks{A. Bandyopadhyay is with \pending{affiliation to follow} (e-mail:
 anjan.bandyopadhyayfcs@kiit.ac.in). H. Biswas and P. Senapati are with the Kalinga Institute of
 Industrial Technology (KIIT), Bhubaneswar, India (e-mail: hridambiswas2005@gmail.com;
-senapatiprayash56@gmail.com). \pending{Corresponding author.}}%
+senapatiprayash56@gmail.com). (Corresponding authors: Anjan Bandyopadhyay; Hridam Biswas; Prayas Senapati.)}%
 \thanks{Code, documentation and aggregate results:
 \url{https://github.com/Hridambiswas/safer-offline-rl-sepsis}. Patient-level data are not shared
 (PhysioNet data use agreement).}}
@@ -61,9 +61,9 @@ advantage, defers to the clinician elsewhere, and is deployed only if a held-out
 certifies it. We prove that the deployed policy is worse than current practice with probability at most
 $\delta$, also when the clinician model errs by up to $\eta$ per decision, and give a data-driven lower
 bound on that error. On MIMIC-IV (30{,}368 ICU stays) with external validation on eICU
-(17{,}489 stays), sixteen learned policies retain at most 26 effective patients and none is
+(17{,}489 stays), sixteen learned policies retain at most 17 effective patients and none is
 distinguishable from the clinicians; certified deferral traces a deviation--benefit frontier that remains
-estimable with thousands. In pre-registered analyses the certificate first exposed a flaw in the
+estimable with thousands and estimates benefits of a few tenths of a percentage point near practice. In pre-registered analyses the certificate first exposed a flaw in the
 clinician model: inverting its guard showed an error of at least 7\,\% per decision, traced to a model
 that ignored the previous dose. With the model corrected, the final pre-registered analysis on 6{,}074
 certification stays detected no misspecification and certified the most conservative deferral policies to
