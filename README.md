@@ -28,6 +28,7 @@ ladder GRU → ensemble → A → B → C → dead-end filter → D.
 ([main text](paper/manuscript/main.pdf), [supplement](paper/manuscript/supplement.pdf)). Off-policy evaluation
 uses the corrected clinician model throughout, with D re-anchored to it (authors' decision, 2026-10-08;
 [run 7](results/run7_2026-10-06_corrected_ope/)). Figures in [`paper/figures_pub/`](paper/figures_pub/).
+For Overleaf, `python paper/make_overleaf_zip.py` builds an upload zip (IEEE two-column Transactions format).
 Roadmap and progress: [docs/paper/tnnls_roadmap.md](docs/paper/tnnls_roadmap.md).
 
 | Question | Answer | Evidence |
