@@ -48,17 +48,19 @@ policy; the allowed rate is $\delta = 0.05$.}
 \subsection{Real data: no learned policy is distinguishable from the clinicians}
 
 Table~\ref{tab:main} (forest plot in the supplement, Fig.~S1) compares all methods on MIMIC-IV test and on the eICU
-quality-filtered hospitals. Every unconstrained method rests on at most 26 effective patients on either
-database (of 6{,}073 and 7{,}917), every 95\,\% interval is at least 12 pp wide and includes zero, and
-the point estimates of the same method differ between the two databases by up to 17 pp (Dueling DDQN). Conservatism
-in the learner moves fewer doses out of the data distribution (out-of-distribution doses: CQL 23.7\,\%,
-+ A + B + C 15.4\,\%, clinicians 3.3\,\%) but does not make the estimate trustworthy, because these
-policies still disagree with the clinicians on 84--85\,\% of the dose probability mass.
+quality-filtered hospitals. Every unconstrained method rests on at most 17 effective patients on either
+database (of 6{,}073 and 7{,}917), every 95\,\% interval is at least 9 pp wide and includes zero, and the
+point estimates of the same method differ between the two databases by up to 33 pp (discrete BCQ), with
+opposite signs for six of the ten methods shown. Conservatism in the learner moves fewer doses out of the
+data distribution (out-of-distribution doses: CQL 28.2\,\%, + A + B + C 19.9\,\%, clinicians 2.3\,\%) but
+does not make the estimate trustworthy, because these policies still disagree with the clinicians on
+84--85\,\% of the dose probability mass. The same conclusions hold with the original clinician model
+(supplementary material).
 
 \begin{table*}[t]
 \centering
-\caption{Mortality difference to the clinicians' policy (pp, WDR, same estimator; 95\,\% CI over patients
-and 5 seeds) and effective sample size. $\dagger$: ESS $< 30$, not ranked.}
+\caption{Mortality difference to the clinicians' policy (pp, WDR, same estimator, corrected clinician
+model; 95\,\% CI over patients and 5 seeds) and effective sample size. $\dagger$: ESS $< 30$, not ranked.}
 \label{tab:main}
 \begin{tabular}{@{}lrrrr@{}}
 \toprule
@@ -66,23 +68,23 @@ and 5 seeds) and effective sample size. $\dagger$: ESS $< 30$, not ranked.}
 \cmidrule(lr){2-3}\cmidrule(l){4-5}
 Method & $\Delta$ mortality [95\,\% CI] & ESS & $\Delta$ mortality [95\,\% CI] & ESS \\
 \midrule
-Behaviour cloning & $+1.71^\dagger$ [$-4.33$, $+7.75$] & 15 & $+13.12^\dagger$ [$-9.81$, $+23.44$] & 4 \\
-Dueling DDQN~\cite{raghu2017deep} & $+18.78^\dagger$ [$-14.19$, $+39.85$] & 3 & $+1.56^\dagger$ [$-26.17$, $+28.74$] & 1 \\
-AI Clinician~\cite{komorowski2018artificial} & $+0.05^\dagger$ [$-15.67$, $+15.49$] & 2 & $-2.54^\dagger$ [$-16.76$, $+18.98$] & 1 \\
-CQL $\alpha = 0.1$~\cite{kaushik2022conservative} & $-7.75^\dagger$ [$-24.41$, $+11.29$] & 1 & $-5.70^\dagger$ [$-24.21$, $+16.93$] & 2 \\
-Factored CQL~\cite{tang2022leveraging} & $-1.68^\dagger$ [$-15.54$, $+11.07$] & 3 & $-2.49^\dagger$ [$-18.82$, $+15.76$] & 1 \\
-Discrete BCQ & $-2.66^\dagger$ [$-20.85$, $+18.68$] & 3 & $-13.46^\dagger$ [$-27.04$, $+2.63$] & 3 \\
-Discrete IQL & $-3.83^\dagger$ [$-18.45$, $+11.07$] & 5 & $-7.63^\dagger$ [$-25.16$, $+12.34$] & 3 \\
-SPIBB-DQN & $-4.25^\dagger$ [$-17.20$, $+10.48$] & 12 & $-3.79^\dagger$ [$-18.37$, $+13.13$] & 26 \\
-Ensemble + A + B + C & $-5.11^\dagger$ [$-19.93$, $+6.16$] & 1 & $-5.13^\dagger$ [$-26.37$, $+20.67$] & 2 \\
-\quad + dead-end filter & $-2.26^\dagger$ [$-24.89$, $+17.65$] & 1 & $-4.98^\dagger$ [$-26.38$, $+18.23$] & 2 \\
+Behaviour cloning & $+0.34$$^\dagger$ [$-5.66$, $+6.81$] & 8 & $-16.19$$^\dagger$ [$-26.25$, $+6.26$] & 2 \\
+Dueling DDQN~\cite{raghu2017deep} & $+4.58$$^\dagger$ [$-4.29$, $+13.19$] & 3 & $+5.39$$^\dagger$ [$-5.84$, $+17.46$] & 2 \\
+AI Clinician~\cite{komorowski2018artificial} & $+3.27$$^\dagger$ [$-11.86$, $+17.40$] & 2 & $+11.11$$^\dagger$ [$-11.70$, $+28.96$] & 2 \\
+CQL $\alpha = 0.1$~\cite{kaushik2022conservative} & $-5.82$$^\dagger$ [$-19.39$, $+9.21$] & 2 & $-3.11$$^\dagger$ [$-13.65$, $+10.63$] & 2 \\
+Factored CQL~\cite{tang2022leveraging} & $+4.51$$^\dagger$ [$-14.24$, $+18.51$] & 4 & $-0.88$$^\dagger$ [$-17.63$, $+19.69$] & 1 \\
+Discrete BCQ & $+4.96$$^\dagger$ [$-4.42$, $+13.25$] & 17 & $-27.56$$^\dagger$ [$-50.20$, $+12.43$] & 2 \\
+Discrete IQL & $+1.78$$^\dagger$ [$-2.89$, $+6.09$] & 12 & $-29.86$$^\dagger$ [$-45.93$, $+5.23$] & 2 \\
+SPIBB-DQN & $+0.19$$^\dagger$ [$-6.39$, $+7.01$] & 13 & $+2.63$$^\dagger$ [$-6.20$, $+9.90$] & 2 \\
+Ensemble + A + B + C & $-6.95$$^\dagger$ [$-18.69$, $+4.83$] & 2 & $+0.85$$^\dagger$ [$-13.98$, $+12.23$] & 2 \\
+\quad + dead-end filter & $+1.76$$^\dagger$ [$-15.47$, $+15.92$] & 2 & $-0.36$$^\dagger$ [$-13.90$, $+9.21$] & 2 \\
 \midrule
-D, $\tau = 30$ & $-0.29$ [$-0.52$, $-0.05$] & 1,023 & $-0.16$ [$-0.49$, $+0.16$] & 4,238 \\
-D, $\tau = 5$ & $-0.42$ [$-0.96$, $+0.15$] & 1,031 & $-0.69$ [$-1.40$, $+0.02$] & 2,748 \\
-D, $\tau = 2$ & $-0.82$ [$-1.40$, $-0.26$] & 560 & $-5.02$ [$-15.37$, $+6.96$] & 738 \\
-D, $\tau = 1$ & $-0.55$ [$-3.50$, $+1.85$] & 45 & $-8.65$ [$-24.40$, $+11.83$] & 39 \\
-D, $\tau$ selected on validation & $-0.70$ [$-1.55$, $+0.17$] & 1,047 & $-0.72$ [$-1.66$, $+0.22$] & 2,673 \\
-D certified (Algorithm~\ref{alg:cert}) & $+0.02$ [$-0.31$, $+0.37$] & 6,073 & $+0.13$ [$-0.19$, $+0.44$] & 7,917 \\
+D, $\tau = 30$ & $-0.14$ [$-0.41$, $+0.12$] & 5,415 & $-0.02$ [$-0.33$, $+0.27$] & 2,247 \\
+D, $\tau = 5$ & $-0.29$ [$-0.56$, $-0.01$] & 5,163 & $-0.53$ [$-0.79$, $-0.29$] & 2,528 \\
+D, $\tau = 2$ & $-0.59$ [$-0.93$, $-0.26$] & 4,157 & $-1.21$ [$-2.06$, $-0.36$] & 2,703 \\
+D, $\tau = 1$ & $-0.79$ [$-1.21$, $-0.39$] & 1,509 & $-1.90$ [$-3.88$, $+0.07$] & 1,360 \\
+D, $\tau$ selected on validation & $-0.20$ [$-0.49$, $+0.09$] & 5,123 & $-0.44$ [$-1.01$, $+0.13$] & 2,259 \\
+D certified (Algorithm~\ref{alg:cert}) & 0 (clinicians' policy) & 6,073 & 0 (clinicians' policy) & 7,917 \\
 \bottomrule
 \end{tabular}
 \end{table*}
@@ -91,18 +93,20 @@ D certified (Algorithm~\ref{alg:cert}) & $+0.02$ [$-0.31$, $+0.37$] & 6,073 & $+
 
 \subsection{Real data: the deviation--benefit frontier}
 
-Fig.~\ref{fig:frontier} plots D at fixed temperatures against the share of the clinicians' dose
-probability that it moves. Down to $\tau = 2$ (about 5\,\% of the probability moved) the estimates rest on
-hundreds to thousands of effective patients; at $\tau = 1$ about 40 remain, and at $\tau = 0.3$ fewer
-than 5 --- the point where an unconstrained learner lives. Where the estimates are reliable the benefit is
-small: $-0.3$ to $-0.8$ pp on MIMIC-IV for $\tau \ge 2$, and $-0.2$ to $-0.7$ pp on eICU for $\tau \ge 5$,
-growing to $-1.5$ pp at $\tau = 3$ and $-5.0$ pp at $\tau = 2$ with an interval that widens to
-[$-15.4$, $+7.0$]. Two MIMIC-IV
-intervals exclude zero ($\tau = 30$ and $\tau = 2$), but the simulator shows that WDR overstates D's
-benefit by 0.4--1.4 pp in this range, so these differences are not evidence of improvement. The selected
-temperature gives $-0.70$ pp [$-1.55$, $+0.17$] on MIMIC-IV and $-0.72$ pp [$-1.66$, $+0.22$] on eICU,
-changing 2.4\,\% of the clinicians' dose probability, with fewer out-of-distribution doses than the
-clinicians' model (2.8\,\% vs 3.3\,\%) and fewer decisions in dead-end states (2.38\,\% vs 2.68\,\%).
+Fig.~\ref{fig:frontier} plots D at fixed temperatures, anchored to the corrected clinician model, against
+the share of the clinicians' dose probability that it moves. Down to $\tau = 1$ (about 9\,\% of the
+probability moved) the estimates rest on 1{,}360--5{,}415 effective patients; only at $\tau = 0.3$ do fewer
+than 30 remain. The estimated benefit grows smoothly with the deviation: $-0.14$ to $-0.79$ pp on MIMIC-IV
+test and $-0.02$ to $-1.90$ pp on eICU for $\tau \ge 1$, with intervals that exclude zero at $\tau = 1$--5
+on MIMIC-IV and $\tau = 2$--5 on eICU. These differences are of the size by which WDR overstated D's benefit
+in the simulator (0.4--2.1 pp for $\tau \ge 1$), seven temperatures were examined, and no certificate below
+covers them, so they indicate at most a small benefit near practice. The temperature selected on validation
+gives $-0.20$ pp [$-0.49$, $+0.09$] on MIMIC-IV and $-0.44$ pp [$-1.01$, $+0.13$] on eICU, moving 2.0\,\% of
+the clinicians' dose probability, with slightly fewer out-of-distribution doses (2.1\,\% vs 2.3\,\%) and
+decisions in dead-end states (2.37\,\% vs 2.61\,\%). Anchored to the original clinician model and evaluated
+with it, the same policies had appeared to rest on 560--4{,}238 effective patients; evaluated with the
+corrected model they rest on 7--15, because they were close to the old model rather than to the clinicians
+(supplementary material, Table~S3).
 
 \begin{figure*}[t]
 \centering
