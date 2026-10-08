@@ -1,0 +1,349 @@
+\section{Method}
+\label{sec:method}
+
+Fig.~\ref{fig:system} gives an overview. A recurrent encoder summarises the history; an ensemble of
+conservative Q-networks is trained with a shaped reward (A), a coverage-adaptive conservatism weight (B)
+and a dose-distance-aware regulariser (C); certified deferral (D) turns the ensemble into a policy that
+changes few decisions and certifies it on held-out patients.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{fig1_system}
+\caption{System overview. The certificate uses only held-out development data; MIMIC-IV test and eICU
+are evaluated once, after all choices are fixed.}
+\label{fig:system}
+\end{figure*}
+
+\subsection{Learner: encoder, Q-ensemble and shaped reward (A)}
+\label{sec:method-learner}
+
+A GRU~\cite{cho2014learning} trained to predict the next observation encodes the history into $z_h$ and is
+then frozen. On top of it, an ensemble of $M = 5$ Q-networks with a factored dueling
+head~\cite{wang2016dueling,tang2022leveraging} is trained with double-Q targets~\cite{vanhasselt2016deep}.
+We write $\bar Q(s,a)$ and $\sigma_Q(s,a)$ for the ensemble mean and standard deviation.
+
+\textbf{A: policy-invariant shaped reward.} Earlier sepsis-RL rewards add intermediate penalties for SOFA,
+lactate or blood pressure, which can change the optimal policy. We instead use potential-based
+shaping~\cite{ng1999policy} with a clinical potential
+\begin{equation}
+\Phi(s) = -\bigl(w_1\,\mathrm{SOFA}(s) + w_2\,\mathrm{Lac}(s) + w_3 \max(0, 65 - \mathrm{MAP}(s))\bigr),
+\label{eq:potential}
+\end{equation}
+$\Phi(s_{\mathrm{terminal}}) = 0$, and reward $R'(s,a,s') = G\,\1[s' \text{ terminal}] + \gamma\Phi(s') -
+\Phi(s)$. For every policy $Q'^\pi(s,a) = Q^\pi(s,a) - \Phi(s)$~\cite{ng1999policy}, so the shaping speeds up
+credit assignment without changing which dose is optimal. (Potential functions were also used for clinical
+reward design in~\cite{xu2026medr}.)
+
+\subsection{Networks and support models}
+\label{sec:method-nets}
+
+\textbf{Encoder.} At every step the encoder receives the 47 standardised features, their measurement mask,
+the hours since each variable was last measured and the one-hot bins of the previous window's doses
+(151 inputs; the current dose is never an input). A single-layer GRU with 64 units is pre-trained with three
+heads --- the next observation (squared error on measured entries only), death (binary cross-entropy,
+weight 1.0) and an acuity term that maximises the correlation between a linear read-out $g(z)$ and the SOFA
+score (weight 0.1)~\cite{gao2025stable} --- with Adam, batches of 64 stays and early stopping on the
+validation loss, and is then frozen (Fig.~\ref{fig:encoder}). Sequential representations support better
+policies than snapshots~\cite{killian2020empirical}; freezing keeps the RL training stable and gives the
+coverage estimate a fixed space.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.86\textwidth]{figE04_encoder}
+\caption{Encoder pre-training on MIMIC-IV (validation split). (a) Total loss and its reconstruction and death
+terms. (b) Correlation of the acuity read-out with the SOFA score. Dashed: the selected epoch.}
+\label{fig:encoder}
+\end{figure*}
+
+\textbf{Q-ensemble.} Each of the $M = 5$ members is a residual MLP (256 units, 3 layers, layer
+normalisation) with a factored dueling head
+$Q_m(s,f,v) = V_m(z) + A^{\mathrm{fluid}}_m(z,f) + A^{\mathrm{vaso}}_m(z,v) + A^{\mathrm{int}}_m(z,f,v)$,
+each advantage mean-centred. The interaction term (weight decay $10^{-3}$) keeps the head unbiased when the
+effects of fluid and vasopressor are not additive; it is what distinguishes the head from factored
+CQL~\cite{tang2022leveraging}. Each member is trained on its own bootstrapped mini-batch~\cite{an2021uncertainty}
+with double-Q targets~\cite{vanhasselt2016deep}, a hard target update every 1{,}000 steps, Adam
+($10^{-4}$), batches of 256 and 20{,}000 steps; the checkpoint is chosen on validation fitted-Q evaluation
+every 4{,}000 steps.
+
+\textbf{Clinician model.} $\pihat$ estimates the clinicians' dose distribution. The original model was an
+MLP (2 layers of 128 units) on $z$ with temperature scaling~\cite{guo2017calibration} and a probability floor
+of $10^{-3}$. The corrected model (Section~\ref{sec:clinician-results}) is an ensemble of five MLPs (3 layers
+of 256 units) on $z$, the previous dose, the current features and the measurement mask. eICU clinicians
+differ from MIMIC-IV clinicians, so on eICU the clinician model is cross-fitted over five folds: every stay
+is scored by a model that never saw it. The clinician model is used only for importance weights, the
+out-of-distribution metric, behaviour cloning, the bound-matched $\alpha$ of B and the anchor of D, never to
+choose a dose on its own.
+
+\textbf{Dead-end network.} Following~\cite{fatemi2021medical}, a dueling Q-network trained with reward $-1$
+at death, $\gamma = 1$ and targets clamped to $[-1, 0]$ gives $Q_D(s,a)\in[-1,0]$, and doses with
+$Q_D \le -\delta_D$ are masked. With $\gamma = 1$ and a target copy every 1{,}000 steps, 10{,}000 steps carry
+the death signal back about ten steps of an 18-step stay, so its risk estimate for the first decision is weak
+(Table~\ref{tab:support}); longer training raised the first-step AUROC to 0.62 but made the risk estimates more
+optimistic, and the filter is therefore reported as a rung of the ablation ladder.
+
+\textbf{Coverage.} $\hat n(s)$ counts the training states within a radius $R$ of $s$ in the encoder space,
+with $R$ the median distance to the 20th nearest neighbour, up to 50{,}000 reference states, and neighbours
+from the same stay excluded for training states (consecutive states of a stay lie close together, which
+held-out states never benefit from). $\hat n(s)\,\pihat(a\mid s)$ estimates how often dose $a$ was given in
+states like $s$. On eICU the median $\hat n$ is 1: the gap exists already in the raw features (the
+under-coded Charlson index and undocumented urine output), so D mostly defers on eICU.
+
+\input{tables/tab_support}
+
+\subsection{Conservative learning components}
+\label{sec:method-bc}
+
+The ensemble members minimise the conservative Q-learning objective~\cite{kumar2020conservative} with two
+refinements: the conservatism weight depends on the state, and the push-down distribution depends on the
+clinician's dose,
+\begin{multline}
+\min_Q\ \E_{(s,a)\sim\mathcal{D}}\Bigl[\alpha(s)\Bigl(\log\sum_{a'}\rho_\lambda(a'\mid a)\,e^{Q(s,a')} -
+Q(s,a)\Bigr)\Bigr] \\ + \tfrac12\,\E_{(s,a,s')\sim\mathcal{D}}\bigl[(Q(s,a) - \hat{\mathcal{B}}\bar Q(s,a))^2\bigr],
+\label{eq:objective}
+\end{multline}
+with $\rho_\lambda(a'\mid a) \propto \exp(\lambda_f|f'-f| + \lambda_v|v'-v|)$, so that doses far from the
+clinician's are pushed down more, and
+\begin{equation}
+\begin{gathered}
+\hat\alpha(s) = \alpha_0\,\frac{u(s)}{\E_{s\sim\mathcal{D}}[u(s)]},\qquad
+\alpha^*(s) = \frac{\varepsilon(s)}{D(s)},\\
+u = \mathrm{clip}\Bigl(\frac{\alpha^*}{\E[\alpha^*]}, c_{\min}, c_{\max}\Bigr),
+\end{gathered}
+\label{eq:alpha}
+\end{equation}
+which matches the caution to the local sampling error $\varepsilon(s)$ of the empirical Bellman operator
+relative to the policy's divergence $D(s) = \chi^2(\pi(\cdot\mid s)\,\|\,\hat\pi_\beta(\cdot\mid s))$
+from the data, with $|\mathcal{D}(s,a)|$ estimated by $\hat n(s)\,\pihat(a\mid s)$ from a nearest-neighbour
+coverage count $\hat n(s)$ in the encoder space. In the tabular setting of~\cite{kumar2020conservative}
+both refinements keep CQL's pointwise lower bound: $\hat\alpha(s)$ does so with average instead of
+worst-case pessimism --- on 300 random MDPs the smallest valid global $\alpha$ exceeded the average
+adaptive one by a median factor of 2.2 --- and $\rho_\lambda$ concentrates the pessimism on doses far from
+practice (Propositions~\ref{prop:alpha}--\ref{prop:dose} in Section~\ref{sec:bc-theory}; proofs in
+Appendix~\ref{app:bc}). On MIMIC-IV and eICU neither
+changed the estimated outcomes measurably, so we treat them as components of the learner rather than as
+contributions; certified deferral below only needs some pessimistic score $S(s,a)$.
+
+\subsection{Certified deferral (D)}
+\label{sec:method-d}
+
+\textbf{The deferral policy.} Let $S(s,a) = \bar Q(s,a) - \kappa\,\sigma_Q(s,a)$ be a pessimistic score,
+$\Asafe(s) = \{a : Q_D(s,a) > -\delta_D\}$ the doses that a dead-end network~\cite{fatemi2021medical}
+does not flag, and
+\begin{equation}
+\begin{split}
+C = \Bigl\{s :{}& \hat n(s) \ge n_{\min},\\
+& \max_{a\in\Asafe(s)} S(s,a) - \sum_a \pihat(a\mid s)\,S(s,a) > m\Bigr\}
+\end{split}
+\label{eq:eligible}
+\end{equation}
+the \emph{eligible} states: well covered, with a pessimistic advantage above a margin $m \ge 0$ over the
+clinicians' average dose. The deferral policy with temperature $\tau > 0$ is
+\begin{equation}
+\pi_D(a\mid s) = \begin{cases}
+\pihat(a\mid s), & s \notin C,\\[2pt]
+\dfrac{\pihat(a\mid s)\,e^{S(s,a)/\tau}\,\1[a\in\Asafe(s)]}{\sum_{b\in\Asafe(s)}\pihat(b\mid s)\,e^{S(s,b)/\tau}}, & s \in C.
+\end{cases}
+\label{eq:deferral}
+\end{equation}
+On deferred decisions ($s \notin C$) the clinician acts (Fig.~\ref{fig:deferral}a). Large $\tau$ stays close to practice; small $\tau$ approaches the
+greedy safe dose. Different $(\tau, n_{\min}, m, \kappa, \delta_D)$ give a finite set of candidates $\Pi$,
+all built from training data.
+
+\begin{lemma}[Deferral localises the policy difference]\label{lem:local}
+For every $\pi_D$ that equals $\pib$ outside $C$,
+$V(\pi_D) - V(\pib) = \sum_{h} \E_{s_h\sim d_h^{\pi_D}}\bigl[\1[s_h\in C]\sum_a(\pi_D - \pib)(a\mid s_h)\,
+Q_h^{\pib}(s_h,a)\bigr]$.
+\end{lemma}
+
+\begin{lemma}[Bounded importance weights]\label{lem:weights}
+Under Assumption~\ref{as:known}, for $s\in C$ and $a\in\Asafe(s)$,
+$\pi_D(a\mid s)/\pib(a\mid s) \le e^{\Delta_S(s)/\tau}/\pib(\Asafe(s)\mid s)$ with $\Delta_S(s)$ the range of
+$S(s,\cdot)$ over $\Asafe(s)$; the ratio is $0$ for $a\notin\Asafe(s)$ and $1$ for $s\notin C$. The
+trajectory weight $w = \prod_h \pi_D(a_h\mid s_h)/\pib(a_h\mid s_h)$ is therefore bounded by a product over
+the eligible decisions only.
+\end{lemma}
+
+The policy can gain or lose only where it acts (Lemma~\ref{lem:local}), and its weights are controlled by
+two knobs, the temperature and the size of the eligible set (Lemma~\ref{lem:weights}). Unconstrained
+greedy policies have neither knob, which is why their effective sample size collapses.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{fig2_certified_deferral}
+\caption{Certified deferral. (a) The policy acts only at eligible decisions (orange); elsewhere the clinician
+decides and the importance ratio is 1, so the trajectory weight is a product over few decisions
+(Lemma~\ref{lem:weights}). (b) The certificate: select on half $\mathcal{A}$, certify once on half
+$\mathcal{B}$, deploy only if the bound is non-negative and the guard passes.}
+\label{fig:deferral}
+\end{figure*}
+
+\textbf{The certificate.} Divide the held-out data at random into independent halves $\mathcal{A}$
+(selection) and $\mathcal{B}$ (certification). For a candidate $\pi$, truncation $c\ge1$ and outcome range
+$[g_{\min}, g_{\max}] = [-15, 15]$, define per trajectory
+\begin{equation}
+X_i(\pi, c) = \bigl(\min(w_i(\pi), c) - 1\bigr)(G_i - g_{\min}).
+\label{eq:x}
+\end{equation}
+Algorithm~\ref{alg:cert} (Fig.~\ref{fig:deferral}b) selects a candidate on $\mathcal{A}$, computes a single lower confidence bound on
+$\mathcal{B}$, and deploys the candidate only if the bound is non-negative.
+
+\begin{algorithm}[t]
+\caption{Certified deferral}
+\label{alg:cert}
+\begin{algorithmic}[1]
+\REQUIRE candidates $\Pi$ (training data), held-out trajectories, confidence $\delta$, robustness $\eta$,
+truncation grid $\mathcal{C}$ with largest element $c_{\max}$
+\STATE split the held-out trajectories at random into halves $\mathcal{A}$, $\mathcal{B}$
+\STATE for each trajectory and candidate: weight $\hat w_i$ (with $\pihat$) and number of changed
+decisions $K_i$
+\STATE guard of $\pi$ on a half $\mathcal{H}$: $U_{\mathcal{H}}(\pi) \leftarrow (1-\delta)$ lower bound of
+$\E[\min(\hat w(1+\eta)^{-K}, c_{\max})]$ on $\mathcal{H}$
+\STATE on $\mathcal{A}$: $(\hat\pi, \hat c) \leftarrow \arg\max$ of the $(1-\delta)$ lower bound of
+$\E[X^\eta]$ over $\{\pi \in \Pi : U_{\mathcal{A}}(\pi) \le 1\} \times \mathcal{C}$
+\STATE on $\mathcal{B}$: $L_{\mathcal{B}} \leftarrow$ betting lower bound~\cite{waudbysmith2024estimating}
+of $\E[X^\eta(\hat\pi,\hat c)]$ at level $1-\delta$
+\IF{$L_{\mathcal{B}} \ge 0$ \AND $U_{\mathcal{B}}(\hat\pi) \le 1$}
+\STATE \textbf{deploy} $\hat\pi$; certified mortality change $\le -100\,L_{\mathcal{B}}/30$ pp
+\ELSE
+\STATE \textbf{deploy} $\pib$ (defer at every decision)
+\ENDIF
+\end{algorithmic}
+\end{algorithm}
+
+\begin{theorem}[High-confidence non-inferiority]\label{thm:cert}
+Under Assumptions~\ref{as:markov}--\ref{as:support} and with $\eta = 0$, for any selection rule on
+$\mathcal{A}$ and any valid $(1-\delta)$ lower confidence bound on $\mathcal{B}$, the deployed policy
+$\pi_{\mathrm{cert}}$ of Algorithm~\ref{alg:cert} satisfies
+\[
+\Pr\bigl(V(\pi_{\mathrm{cert}}) < V(\pib)\bigr) \le \delta,
+\]
+and outside an event of probability at most $\delta$, $V(\pi_{\mathrm{cert}}) - V(\pib) \ge
+\max(L_{\mathcal{B}}, 0)$, i.e.\ a mortality reduction of at least $100\max(L_{\mathcal{B}},0)/30$ pp.
+\end{theorem}
+
+\emph{Proof idea.} Conditional on $\mathcal{A}$, the selected pair is fixed and $\mathcal{B}$ is an
+independent i.i.d.\ sample. Truncating a non-negative weight can only lower the importance-sampling
+identity, so $\E[X] \le V(\hat\pi) - V(\pib)$; deploying a worse policy therefore requires the lower
+bound to exceed the mean it bounds, an event of probability at most $\delta$. The full proof and the
+validity of the betting bound (a non-negative supermartingale and Ville's
+inequality~\cite{ville1939etude}) are in Appendix~\ref{app:d}.
+
+\textbf{An estimated clinician model.} A fitted clinician model is never exactly the behaviour policy.
+A per-decision error of a few percent --- on MIMIC-IV, a probability floor that moved 2.5\,\% of the mass
+to doses clinicians practically never give, and under-confidence on repeating the previous dose
+(Section~\ref{sec:cert-results}) --- compounds over the $\approx 11$ decisions of a stay and can make the
+plain certificate report impossible gains. Let
+\begin{equation}
+\pib(a\mid s) \le (1+\eta)\,\pihat(a\mid s)\quad\text{for all } s, a \tag{A2($\eta$)}
+\end{equation}
+and $X^\eta_i = (\min(\hat w_i(1+\eta)^{-K_i}, c) - 1)(G_i - g_{\min})$, where $K_i$ is the number of
+decisions the candidate changes in trajectory $i$.
+
+\begin{theorem}[$\eta$-robust certificate]\label{thm:robust}
+Under Assumptions~\ref{as:markov} and~\ref{as:support} and A2($\eta$), Algorithm~\ref{alg:cert} satisfies
+$\Pr(V(\pi_{\mathrm{cert}}) < V(\pib)) \le \delta$.
+\end{theorem}
+
+\begin{corollary}[Deferral buys robustness]\label{cor:robustness}
+The largest $\eta$ for which a certified candidate's bound stays non-negative, its robustness value
+$\eta^\star$, is the per-decision error of the clinician model that the certificate tolerates (an analogue
+of the E-value~\cite{vanderweele2017sensitivity}). Because the deflation is $(1+\eta)^{-K_i}$, $\eta^\star$
+grows as the policy changes fewer decisions.
+\end{corollary}
+
+\textbf{A falsification guard.} Under Assumption~\ref{as:known}, $\E[\min(\hat w, c)] \le 1$ for every
+candidate. A lower confidence bound above 1 (line~3) proves from the data that the clinician model
+mis-states the probabilities of the doses this candidate favours; such a candidate is neither selected
+(line~4) nor deployed (line~6).
+The guard can only remove certifications, so it preserves validity. Under A2($\eta$) the inequality
+$\E[\min(\hat w(1+\eta)^{-K}, c)] \le 1$ holds for \emph{every} $c$, and truncation at a small $c$ hides
+inflated weights, so the guard should be computed at the largest truncation level whatever $c$ the bound
+uses.
+
+\begin{corollary}[Inverting the guard]\label{cor:invert}
+For a candidate and truncation chosen on $\mathcal{A}$, the guard on $\mathcal{B}$ is a level-$\delta$
+test of the null $\E[\min(\hat w(1+\eta)^{-K}, c)] \le 1$, which A2($\eta$) implies; hence, over a grid of
+$\eta$ values, $\eta_L = \min\{\eta : \text{guard}(\eta) \le 1\}$
+is a $(1-\delta)$ lower confidence bound, up to the grid resolution, on the clinician model's average
+per-decision error $\eta_{\mathrm{avg}}$ --- the smallest $\eta$ at which the guard's null holds --- which never
+exceeds its worst-case error. A certificate with
+robustness value $\eta^\star \le \eta_L$ rests on an error level the data reject and should not be deployed.
+\end{corollary}
+
+\begin{remark}[Deferral localises the assumption]\label{rem:local}
+The proof of Theorem~\ref{thm:robust} uses A2($\eta$) only at the decisions the candidate changes and for
+doses it can choose, so the theorem holds under $\pib(a\mid s) \le (1+\eta)\pihat(a\mid s)$ for
+$s \in C$, $a \in \Asafe(s)$ only. A policy that defers needs the clinician model to be accurate only
+where it acts.
+\end{remark}
+
+\begin{remark}[An average condition suffices]\label{rem:avg}
+The proof uses A2($\eta$) only to show that, for the selected candidate, the deflated and truncated
+weights do not overstate the improvement on average:
+$\E[(\min(\hat w(1+\eta)^{-K}, c) - 1)G'] \le V(\hat\pi) - V(\pib)$, with $G' = G - g_{\min}$.
+Theorem~\ref{thm:robust} holds under this much weaker condition. The worst-case bound fails for rare doses
+even with a good clinician model --- in the simulator the largest visited ratio $\pib/\pihat$ at changed
+decisions exceeded 17 in every dataset --- yet no certificate deployed a worse policy. The guard tests
+the condition's outcome-free analogue, $\E[\min(\hat w(1+\eta)^{-K}, c)] \le 1$.
+\end{remark}
+
+\begin{remark}
+Selection on $\mathcal{A}$ may use any amount of tuning without cost to validity, because $\mathcal{B}$ is
+used once. If no candidate is certified the method returns $\pib$: its worst case is current practice. The
+betting bound adapts to the small variance of $X$ when most trajectories have $w = 1$; the empirical
+Bernstein bound~\cite{maurer2009empirical} pays a fixed range term ($\approx 1$ pp of mortality at $n \approx 1{,}500$) and never
+certified in our validity test.
+\end{remark}
+
+
+\subsection{Lower-bound properties of B and C}
+\label{sec:bc-theory}
+
+\textbf{Setting.} As in~\cite[Sect.~3.1]{kumar2020conservative}: finite $\mathcal{S}$, $\mathcal{A}$,
+$\gamma\in[0,1)$, rewards in $[-R_{\max}, R_{\max}]$, empirical behaviour
+$\hat\pi_\beta(a\mid s) = |\mathcal{D}(s,a)|/|\mathcal{D}(s)|$ and empirical Bellman operator
+$\hat{\mathcal{B}}^\pi$. For a fixed $\pi$ with $\mathrm{supp}\,\pi(\cdot\mid s)\subseteq
+\mathrm{supp}\,\hat\pi_\beta(\cdot\mid s)$, assume, as in~\cite{kumar2020conservative}, that with
+probability at least $1-\delta$, for all $s$ and all $\|V\|_\infty \le R_{\max}/(1-\gamma)$,
+$|(\hat{\mathcal{B}}^\pi V)(s) - (\mathcal{B}^\pi V)(s)| \le \varepsilon(s) := \sum_a\pi(a\mid s)
+C_{r,T,\delta}R_{\max}/((1-\gamma)\sqrt{|\mathcal{D}(s,a)|})$. Everything below holds on this event.
+State-dependent CQL evaluation iterates
+$\hat Q^{k+1} = \arg\min_Q \E_{s\sim\mathcal{D}}[\alpha(s)(\E_{a\sim\mu}Q(s,a) - \E_{a\sim\hat\pi_\beta}Q(s,a))]
++ \frac12\E_{(s,a)\sim\mathcal{D}}[(Q(s,a) - \hat{\mathcal{B}}^\pi\hat Q^k(s,a))^2]$ with push-down
+distribution $\mu$.
+
+\begin{lemma}[Closed-form update]\label{lem:closed-form}
+For $(s,a)$ with $\hat\pi_\beta(a\mid s) > 0$,
+$\hat Q^{k+1}(s,a) = \hat{\mathcal{B}}^\pi\hat Q^k(s,a) - \alpha(s)(\mu(a\mid s)/\hat\pi_\beta(a\mid s) - 1)$
+and $\hat V^{k+1}(s) = (\hat{\mathcal{B}}^\pi\hat V^k)(s) - \alpha(s)D_\mu(s)$ with
+$D_\mu(s) = \sum_a\pi(a\mid s)(\mu(a\mid s)/\hat\pi_\beta(a\mid s) - 1)$. For $\mu = \pi$,
+$D_\pi(s) = \chi^2(\pi(\cdot\mid s)\,\|\,\hat\pi_\beta(\cdot\mid s)) \ge 0$.
+\end{lemma}
+
+\begin{proposition}[Pointwise lower bound with average pessimism]\label{prop:alpha}
+With probability at least $1-\delta$: (i) if $\alpha(s) \ge \alpha^*(s) = \varepsilon(s)/D(s)$ for all $s$,
+the conservative fixed point satisfies $\hat V^\pi(s) \le V^\pi(s)$ for all $s$; (ii) a constant $\alpha$
+achieves this iff $\alpha \ge \max_s\alpha^*(s)$, whereas~\eqref{eq:alpha} without clipping achieves it iff
+$\alpha_0 \ge \E_{s\sim\mathcal{D}}[\alpha^*(s)]$; (iii) the guaranteed underestimation margin is zero for
+$\alpha = \alpha^*$ and strictly positive for any valid constant at every state from which a state with
+$\alpha > \alpha^*(s)$ is reachable.
+\end{proposition}
+
+\begin{proposition}[Lower bound for the dose-aware policy]\label{prop:dose}
+Let $\mu^*(a\mid s, a_i) \propto \rho_\lambda(a\mid a_i)\,e^{Q(s,a)}$, the maximiser of
+$\E_\mu[Q] - \mathrm{KL}(\mu\,\|\,\rho_\lambda(\cdot\mid a_i))$, and
+$\bar\mu(a\mid s) = \sum_{a_i}\hat\pi_\beta(a_i\mid s)\,\mu^*(a\mid s,a_i)$. For $\pi = \bar\mu$: (i) the
+per-state value reduction is $\alpha(s)\,\chi^2(\bar\mu(\cdot\mid s)\|\hat\pi_\beta(\cdot\mid s)) \ge 0$;
+(ii) if $\alpha(s) \ge \varepsilon(s)/\chi^2(\bar\mu_s\|\hat\pi_{\beta,s})$ for all $s$ then
+$\hat V^{\bar\mu} \le V^{\bar\mu}$ pointwise; (iii) for doses with equal Q-values, the ratio of the
+push-down they receive from a data point with clinician dose $a_i$ is $e^{d(a',a_i) - d(a'',a_i)}$;
+(iv) $\lambda = 0$ recovers Theorem~3.2 of~\cite{kumar2020conservative}.
+\end{proposition}
+
+Proposition~\ref{prop:alpha} is the formal content of B: matching $\alpha(s)$ to the local sampling error
+keeps the lower bound while paying only the \emph{average} rather than the worst-case pessimism.
+Proposition~\ref{prop:dose} is the content of C: the dose-distance prior keeps the lower bound and
+concentrates the push-down on doses far from the clinician's. On 300 random tabular MDPs the closed-form
+updates, the lower bound at $\alpha = \alpha^*$ and the reduction at $\lambda = 0$ held without violation;
+the ratio $\max_s\alpha^*/\E[\alpha^*]$, the factor of pessimism that B saves over a global $\alpha$, had
+median 2.2. Proofs are in Appendix~\ref{app:bc}.
