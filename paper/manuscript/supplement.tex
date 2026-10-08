@@ -7,6 +7,7 @@
 \usepackage{cite}
 \usepackage{amsmath,amsthm}
 \usepackage{newtxtext,newtxmath}
+\usepackage{dsfont}
 \usepackage{booktabs}
 \usepackage{graphicx}
 \graphicspath{{figures/}{../figures_pub/}}
@@ -30,7 +31,7 @@
 \newcommand{\pihat}{\hat\pi_b}
 \newcommand{\Asafe}{\mathcal{A}_{\mathrm{safe}}}
 \newcommand{\E}{\mathbb{E}}
-\newcommand{\1}{\mathbb{1}}
+\newcommand{\1}{\mathds{1}}
 
 \begin{document}
 \title{Supplementary Material for ``Certified Deferral: Offline Reinforcement Learning for Sepsis Fluid and
@@ -44,8 +45,10 @@ Numbers without the prefix S refer to the main text.
 
 \begin{proof}[Proof of Lemma~\ref{M-lem:local}]
 The finite-horizon performance-difference lemma~\cite{kakade2002approximately} gives
-$V(\pi) - V(\pib) = \sum_h \E_{s_h\sim d_h^\pi}[\sum_a \pi(a\mid s_h)A_h^{\pib}(s_h,a)]$ with
-$A_h^{\pib} = Q_h^{\pib} - V_h^{\pib}$. Since $\sum_a \pib(a\mid s)A_h^{\pib}(s,a) = 0$, each inner sum equals
+\[
+V(\pi) - V(\pib) = \sum_h \E_{s_h\sim d_h^\pi}\Bigl[\sum_a \pi(a\mid s_h)A_h^{\pib}(s_h,a)\Bigr]
+\]
+with $A_h^{\pib} = Q_h^{\pib} - V_h^{\pib}$. Since $\sum_a \pib(a\mid s)A_h^{\pib}(s,a) = 0$, each inner sum equals
 $\sum_a(\pi(a\mid s_h) - \pib(a\mid s_h))Q_h^{\pib}(s_h,a)$, which vanishes wherever $\pi = \pib$, i.e.\
 outside $C$.
 \end{proof}
