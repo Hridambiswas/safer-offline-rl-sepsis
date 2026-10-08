@@ -1,0 +1,17 @@
+\begin{table}[t]
+\centering
+\caption{Dose bins. Bin 0 is no drug; bins 1--4 are the quartiles of the non-zero doses in the MIMIC-IV
+training split, applied unchanged to eICU. Action $a = 5v + f$.}
+\label{tab:bins}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Bin & IV fluid (mL per 4 h) & Vasopressor ($\mu$g/kg/min NE-eq.) \\
+\midrule
+0 & 0 & 0 \\
+1 & $(0, 40]$ & $(0, 0.050]$ \\
+2 & $(40, 199]$ & $(0.050, 0.100]$ \\
+3 & $(199, 500]$ & $(0.100, 0.200]$ \\
+4 & $> 500$ & $> 0.200$ \\
+\bottomrule
+\end{tabular}
+\end{table}
