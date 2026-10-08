@@ -1,0 +1,20 @@
+\begin{table}[t]
+\centering
+\caption{Support models (MIMIC-IV validation unless stated)}
+\label{tab:support}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llr@{}}
+\toprule
+Model & Quantity & Value \\
+\midrule
+GRU encoder & best epoch & 12 \\
+ & corr($g(z)$, SOFA) & 0.992 \\
+Clinician model (original) & NLL / top-1 accuracy & 1.544 / 48.1\,\% \\
+ & temperature & 1.03 \\
+Dead-end network & AUROC, first step (test / eICU) & 0.514 / 0.617 \\
+Coverage $\hat n(s)$ & median (train / test / eICU) & 20 / 19 / 1 \\
+ & share with $\hat n < 5$ (test / eICU) & 34.0\,\% / 68.9\,\% \\
+\bottomrule
+\end{tabular}
+\end{table}
