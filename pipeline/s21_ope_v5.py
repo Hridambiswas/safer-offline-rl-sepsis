@@ -1,6 +1,6 @@
 """
-Step 21 — Re-evaluation of every policy with the corrected clinician model (sensitivity analysis of runs
-3–4; the authors decide whether it replaces the main tables).
+Step 21 — Re-evaluation of every policy with the corrected clinician model (adopted for the manuscript on
+2026-10-08: it replaces the main tables of runs 3–4).
 
 s17 showed that the clinician model used so far (V0: GRU state only, floor 1e-3) is under-confident on
 repeating the previous dose (38.4 % predicted vs 56.6 % observed). Every off-policy estimate of runs 3–4
