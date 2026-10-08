@@ -277,6 +277,30 @@ a vasopressor running at 41\,\% of these decisions (23\,\%). There they shift th
 slightly towards lower vasopressor doses (mean shift of the expected vasopressor bin $-0.008$ to $-0.023$)
 and leave fluids essentially unchanged.
 
+\section{D under the original and the corrected clinician model}
+
+D is anchored to a clinician model, and off-policy evaluation divides by one. With the original model in
+both roles, its errors cancel in the importance weights; evaluated with the corrected model, the same
+policies turn out to be far from the clinicians. Re-anchored to the corrected model, D is again close to
+practice and estimable (MIMIC-IV test; $\Delta$ mortality in pp, WDR; ESS: effective patients).
+
+\begin{table}[h]
+\centering
+\caption{D policies under the original and the corrected clinician model (MIMIC-IV test)}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{anchored: old, evaluated: old} & \multicolumn{2}{c}{anchored: old, evaluated: new} & \multicolumn{2}{c}{anchored: new, evaluated: new} \\
+D & $\Delta$ & ESS & $\Delta$ & ESS & $\Delta$ & ESS \\
+\midrule
+$\tau = 30$ & $-0.29$ & 1,023 & $+0.47$ & 15 & $-0.14$ & 5,415 \\
+$\tau = 5$ & $-0.42$ & 1,031 & $+1.96$ & 12 & $-0.29$ & 5,163 \\
+$\tau = 2$ & $-0.82$ & 560 & $-0.43$ & 9 & $-0.59$ & 4,157 \\
+$\tau = 1$ & $-0.55$ & 45 & $+1.31$ & 9 & $-0.79$ & 1,509 \\
+$\tau$ selected & $-0.70$ & 1,047 & $+3.10$ & 12 & $-0.20$ & 5,123 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \section{Additional results}
 
 \begin{table}[h]
