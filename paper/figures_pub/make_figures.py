@@ -14,6 +14,8 @@ estimates resting on fewer than 30 effective patients.
   fig4_frontier.pdf             real data: benefit vs deviation from the clinicians, with ESS
   fig5_forest.pdf               real data: Δ mortality of all methods, MIMIC-IV test and eICU
   fig6_certificates.pdf         real data: certified bounds (validation and cross-fitted)
+
+fig4 and fig5 use the evaluation with the corrected clinician model (s21–s22, D re-anchored to it).
 """
 
 from pathlib import Path
@@ -28,6 +30,7 @@ from matplotlib.patches import FancyArrowPatch, FancyBboxPatch  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 RES = ROOT / "results" / "full"
+EVAL = RES / "evaluation_v5_combined"   # corrected clinician model; written by pipeline/s22_frontier_v5.py
 OUT = Path(__file__).resolve().parent
 SINGLE, DOUBLE = 3.5, 7.16
 INK, INK2, GRID = "#0b0b0b", "#52514e", "#e6e5e1"
@@ -233,7 +236,7 @@ def fig4():
     fig, axes = plt.subplots(2, 2, figsize=(DOUBLE, 3.5), sharex=True,
                              gridspec_kw={"height_ratios": [2.1, 1]})
     for j, (split, title) in enumerate((("test", "(a) MIMIC-IV test"), ("eicu", "(b) eICU (external)"))):
-        p = RES / "evaluation" / f"summary_{split}.csv"
+        p = EVAL / f"summary_{split}.csv"
         if not p.exists():
             return
         s = pd.read_csv(p).set_index("method")
@@ -301,7 +304,7 @@ FOREST = [("ddqn", "Dueling DDQN [Raghu 2017]"), ("ai_clinician", "AI Clinician 
 def fig5():
     fig, axes = plt.subplots(1, 2, figsize=(DOUBLE, 3.1), sharey=True)
     for j, (split, title) in enumerate((("test", "(a) MIMIC-IV test"), ("eicu", "(b) eICU (external)"))):
-        p = RES / "evaluation" / f"summary_{split}.csv"
+        p = EVAL / f"summary_{split}.csv"
         if not p.exists():
             return
         s = pd.read_csv(p).set_index("method")
