@@ -56,5 +56,12 @@ repository history); corresponding authors: all three authors; submission contac
 Overleaf: `python paper/make_overleaf_zip.py` builds `paper/overleaf_upload.zip` (New Project > Upload
 Project; IEEE two-column Transactions format). **Still open:** Anjan Bandyopadhyay's affiliation.
 
+**Full version (2026-10-08):** [`paper/manuscript_full/`](../paper/manuscript_full/) — every analysis without a
+page limit (32 pages, 24 figures, 26 tables, all proofs), the source to cut from for any venue; tables generated
+from the results by `build_tables.py`, 18 new figures by `paper/figures_pub/make_figures_ext.py`, rankings with
+the corrected clinician model by `pipeline/s23_rankings_v5.py`; Overleaf upload `paper/overleaf_full_upload.zip`.
+Layout fixes in the 10-page version: four equations no longer overrun the column, and the indicator
+$\mathbb{1}$ is set with `dsfont` (the blackboard font of newtxmath has no digit 1 and printed another glyph).
+
 Overall readiness for submission: about **87 %** (remaining: Anjan Bandyopadhyay's affiliation, a full
 read-through and humanising by the authors, internal review, cover letter).
