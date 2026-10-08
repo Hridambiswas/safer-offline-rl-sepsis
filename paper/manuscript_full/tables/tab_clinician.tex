@@ -1,0 +1,20 @@
+\begin{table*}[t]
+\centering
+\caption{Clinician-model variants on the MIMIC-IV validation split. The choice rule (lowest negative log-likelihood
+of the clinicians' doses) was fixed before the study and uses no outcomes and no candidate policies. ECE: expected
+calibration error; $\eta_L$: inverted guard (95\,\% lower bound on the per-decision error) for a reference
+policy of D.}
+\label{tab:clinician}
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+Variant & Inputs & NLL & Accuracy & ECE & P(repeat): model / observed & $\eta_L$ \\
+\midrule
+V0 & $z$ (original) & 1.555 & 47.7\,\% & 0.011 & 0.384 / 0.566 & 0.0625 \\
+V1 & $z$, floor $10^{-6}$ & 1.550 & 47.7\,\% & 0.006 & 0.389 / 0.566 & 0.0550 \\
+V2 & $z$ + previous dose & 1.324 & 58.5\,\% & 0.011 & 0.553 / 0.566 & 0.0075 \\
+V3 & V2 + features + mask & 1.306 & 58.9\,\% & 0.012 & 0.557 / 0.566 & 0.0025 \\
+V4 & V3, 256 units, 3 layers & 1.303 & 58.8\,\% & 0.017 & 0.542 / 0.566 & 0.0025 \\
+\textbf{V5} & 5 $\times$ V4 ensemble & \textbf{1.287} & 59.2\,\% & 0.019 & 0.548 / 0.566 & 0.0025 \\
+\bottomrule
+\end{tabular}
+\end{table*}
