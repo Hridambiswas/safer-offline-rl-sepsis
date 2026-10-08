@@ -52,8 +52,9 @@ New theory today: Remark (an average, outcome-weighted condition suffices for Th
 bound fails by an order of magnitude in the simulator) and the average form of Corollary 6.
 
 **Decisions (2026-10-08):** version B adopted — it is now `paper/manuscript/` (version A remains in the
-repository history); corresponding authors: all three authors. **Still open:** Anjan Bandyopadhyay's
-affiliation.
+repository history); corresponding authors: all three authors; submission contact: Hridam Biswas.
+Overleaf: `python paper/make_overleaf_zip.py` builds `paper/overleaf_upload.zip` (New Project > Upload
+Project; IEEE two-column Transactions format). **Still open:** Anjan Bandyopadhyay's affiliation.
 
 Overall readiness for submission: about **87 %** (remaining: Anjan Bandyopadhyay's affiliation, a full
 read-through and humanising by the authors, internal review, cover letter).
