@@ -1,0 +1,22 @@
+\begin{table}[t]
+\centering
+\caption{Cohort construction and splits. Splits are by patient; mortality is 90-day in MIMIC-IV and
+in-hospital in eICU.}
+\label{tab:cohort}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+ & Stays & 4-h steps & Mortality \\
+\midrule
+MIMIC-IV, suspected infection & 42,435 & & \\
+MIMIC-IV, Sepsis-3 cohort & 30,368 & 346,705 & 27.0\,\% \\
+\quad training (70\,\%) & 21,258 & 241,947 & 27.1\,\% \\
+\quad validation (10\,\%) & 3,037 & 34,754 & 25.6\,\% \\
+\quad test (20\,\%) & 6,073 & 70,004 & 27.0\,\% \\
+\midrule
+eICU, suspected infection & 25,268 & & \\
+eICU, Sepsis-3 cohort (197 hospitals) & 17,489 & 196,658 & 21.2\,\% \\
+\quad 57 quality-filtered hospitals & 7,917 & 88,501 & 21.5\,\% \\
+\bottomrule
+\end{tabular}
+\end{table}
