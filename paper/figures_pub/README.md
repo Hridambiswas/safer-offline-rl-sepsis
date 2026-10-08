@@ -11,5 +11,8 @@ effective patients.
 | `fig2_certified_deferral` | how certified deferral changes few decisions, and the select / certify protocol |
 | `fig3_simulator` | simulator (method validation): truth vs estimate; certificate power and validity |
 | `fig4_frontier` | real data: Δ mortality vs distance from the clinicians (τ frontier) with effective sample size |
-| `fig5_forest` | real data: every method vs the clinicians on MIMIC-IV test and eICU |
-| `fig6_certificates` | real data: certified bounds (validation half B; cross-fitted, Amendment 2) |
+| `fig5_forest` | real data: every method vs the clinicians on MIMIC-IV test and eICU (supplement, Fig. S1) |
+| `fig6_certificates` | real data: certified bounds of attempt 2 (validation half B, per τ) and robustness values of the Amendment 3 certificates against the clinician-model error the data establish (supplement, Fig. S2) |
+
+`fig4_frontier` and `fig5_forest` use the evaluation with the corrected clinician model
+([run 7](../../results/run7_2026-10-06_corrected_ope/), D re-anchored to it).
