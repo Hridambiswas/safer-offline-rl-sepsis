@@ -1,0 +1,26 @@
+\begin{table*}[t]
+\centering
+\caption{All policies on eICU, all 197 hospitals ($n = 17{,}489$): estimated mortality (\%, WDR) and the difference to the clinicians' policy
+under each estimator (pp; 95\,\% CI over patients and 5 seeds; corrected clinician model). $\dagger$: ESS $< 30$.}
+\label{tab:est-eicu-all}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Policy & Mortality (WDR) & $\Delta$ WIS [95\,\% CI] & $\Delta$ FQE [95\,\% CI] & $\Delta$ WDR [95\,\% CI] & ESS \\
+\midrule
+\midrule
+Clinicians & 21.21 & $0.00$ [$0.00$, $0.00$] & $0.00$ [$0.00$, $0.00$] & $0.00$ [$0.00$, $0.00$] & 17,489 \\
+\midrule
+Behaviour cloning & 14.40 & $-0.21$ [$-15.31$, $+43.66$] & $-1.69$ [$-3.15$, $-0.22$] & $-6.81$ [$-20.91$, $+7.88$]$^\dagger$ & 3 \\
+\midrule
+Dueling DDQN~\cite{raghu2017deep} & 13.08 & $-20.53$ [$-21.49$, $+1.01$] & $+1.09$ [$-0.91$, $+3.09$] & $-8.14$ [$-26.97$, $+15.13$]$^\dagger$ & 1 \\
+AI Clinician~\cite{komorowski2018artificial} & 18.67 & $+22.89$ [$-38.63$, $+85.06$] & $+5.84$ [$+4.55$, $+7.13$] & $-2.54$ [$-42.81$, $+47.44$]$^\dagger$ & 3 \\
+CQL $\alpha = 0.1$~\cite{kaushik2022conservative} & 22.54 & $-18.67$ [$-23.20$, $+0.90$] & $-1.11$ [$-3.81$, $+1.59$] & $+1.33$ [$-11.06$, $+13.75$]$^\dagger$ & 3 \\
+SPIBB-DQN~\cite{laroche2019safe} & 23.41 & $+6.76$ [$-12.34$, $+34.82$] & $-0.70$ [$-1.41$, $+0.01$] & $+2.19$ [$-5.56$, $+10.88$]$^\dagger$ & 14 \\
+\quad + dead-end filter & 14.69 & $-18.33$ [$-25.81$, $+3.44$] & $-0.67$ [$-1.83$, $+0.50$] & $-6.52$ [$-23.68$, $+11.69$]$^\dagger$ & 1 \\
+D, $\tau$ selected on validation & 20.89 & $-0.27$ [$-0.79$, $+0.32$] & $-0.63$ [$-1.89$, $+0.63$] & $-0.32$ [$-0.65$, $+0.01$] & 11,883 \\
+D certified (= clinicians) & 21.21 & $0.00$ [$0.00$, $0.00$] & $0.00$ [$0.00$, $0.00$] & $0.00$ [$0.00$, $0.00$] & 17,489 \\
+\bottomrule
+\end{tabular}
+\end{table*}

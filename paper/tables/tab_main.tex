@@ -1,0 +1,31 @@
+\begin{table*}[t]
+\centering
+\caption{Mortality difference to the clinicians' policy (pp, WDR, same estimator, corrected clinician
+model; 95\,\% CI over patients and 5 seeds) and effective sample size. $\dagger$: ESS $< 30$, not ranked.}
+\label{tab:main}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{MIMIC-IV test ($n = 6{,}073$)} & \multicolumn{2}{c}{eICU, 57 hospitals ($n = 7{,}917$)} \\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+Method & $\Delta$ mortality [95\,\% CI] & ESS & $\Delta$ mortality [95\,\% CI] & ESS \\
+\midrule
+Behaviour cloning & $+0.34$$^\dagger$ [$-5.66$, $+6.81$] & 8 & $-16.19$$^\dagger$ [$-26.25$, $+6.26$] & 2 \\
+Dueling DDQN~\cite{raghu2017deep} & $+4.58$$^\dagger$ [$-4.29$, $+13.19$] & 3 & $+5.39$$^\dagger$ [$-5.84$, $+17.46$] & 2 \\
+AI Clinician~\cite{komorowski2018artificial} & $+3.27$$^\dagger$ [$-11.86$, $+17.40$] & 2 & $+11.11$$^\dagger$ [$-11.70$, $+28.96$] & 2 \\
+CQL $\alpha = 0.1$~\cite{kaushik2022conservative} & $-5.82$$^\dagger$ [$-19.39$, $+9.21$] & 2 & $-3.11$$^\dagger$ [$-13.65$, $+10.63$] & 2 \\
+Factored CQL~\cite{tang2022leveraging} & $+4.51$$^\dagger$ [$-14.24$, $+18.51$] & 4 & $-0.88$$^\dagger$ [$-17.63$, $+19.69$] & 1 \\
+Discrete BCQ~\cite{fujimoto2019benchmarking} & $+4.96$$^\dagger$ [$-4.42$, $+13.25$] & 17 & $-27.56$$^\dagger$ [$-50.20$, $+12.43$] & 2 \\
+Discrete IQL~\cite{kostrikov2022offline} & $+1.78$$^\dagger$ [$-2.89$, $+6.09$] & 12 & $-29.86$$^\dagger$ [$-45.93$, $+5.23$] & 2 \\
+SPIBB-DQN~\cite{laroche2019safe} & $+0.19$$^\dagger$ [$-6.39$, $+7.01$] & 13 & $+2.63$$^\dagger$ [$-6.20$, $+9.90$] & 2 \\
+Ensemble + A + B + C & $-6.95$$^\dagger$ [$-18.69$, $+4.83$] & 2 & $+0.85$$^\dagger$ [$-13.98$, $+12.23$] & 2 \\
+\quad + dead-end filter & $+1.76$$^\dagger$ [$-15.47$, $+15.92$] & 2 & $-0.36$$^\dagger$ [$-13.90$, $+9.21$] & 2 \\
+\midrule
+D, $\tau = 30$ & $-0.14$ [$-0.41$, $+0.12$] & 5,415 & $-0.02$ [$-0.33$, $+0.27$] & 2,247 \\
+D, $\tau = 5$ & $-0.29$ [$-0.56$, $-0.01$] & 5,163 & $-0.53$ [$-0.79$, $-0.29$] & 2,528 \\
+D, $\tau = 2$ & $-0.59$ [$-0.93$, $-0.26$] & 4,157 & $-1.21$ [$-2.06$, $-0.36$] & 2,703 \\
+D, $\tau = 1$ & $-0.79$ [$-1.21$, $-0.39$] & 1,509 & $-1.90$ [$-3.88$, $+0.07$] & 1,360 \\
+D, $\tau$ selected on validation & $-0.20$ [$-0.49$, $+0.09$] & 5,123 & $-0.44$ [$-1.01$, $+0.13$] & 2,259 \\
+D certified (Algorithm~\ref{alg:cert}) & 0 (clinicians' policy) & 6,073 & 0 (clinicians' policy) & 7,917 \\
+\bottomrule
+\end{tabular}
+\end{table*}

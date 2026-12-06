@@ -16,7 +16,7 @@
 | 4. Replicate the CQL baseline and other baselines; full OPE | ✓ run 1 (2026-10-02) |
 | 5. Implement contributions A, B, C; write out full proofs | implemented; **proofs still to write** |
 | 6. Ablations, sensitivity, external validation, safety, discordance | ✓ except sensitivity analyses |
-| 7. Write the paper (IEEE J-BHI or IEEE TNNLS) | next — see [docs/paper](../paper) |
+| 7. Write the paper | next — see [docs/paper](../paper) |
 
 ## Honest limitations (to state in the paper)
 - Retrospective data only; OPE estimates are not proof of clinical benefit.

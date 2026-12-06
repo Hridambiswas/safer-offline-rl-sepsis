@@ -9,4 +9,4 @@ Results must come from the credentialed MIMIC-IV / eICU data. Demo subsets and a
 The user ruled that no reported number may come from synthetic data.
 
 ## Consequence
-Revised 2026-10-05 (TNNLS roadmap, goal G3): one controlled-simulator experiment is allowed **as method validation only** (ground truth known), never mixed into clinical tables.
+Revised 2026-10-05 (roadmap, goal G3): one controlled-simulator experiment is allowed **as method validation only** (ground truth known), never mixed into clinical tables.

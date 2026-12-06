@@ -60,9 +60,9 @@ recommendations; prior RL policies either could not be certified or relied on un
 doses."*
 
 **Realistic scenarios** (all publishable if the evaluation is rigorous):
-- **Best:** all targets met. Strong paper at npj Digital Medicine, IEEE J-BHI or TNNLS level.
+- **Best:** all targets met. Strong journal paper.
 - **Likely:** ours clearly safest and most trustworthy, with improvement over clinicians on FQE
-  and WDR but CIs touching 0 on one dataset. Still a strong J-BHI-level paper.
+  and WDR but CIs touching 0 on one dataset. Still a strong journal paper.
 - **Worst:** no method is certifiably better than clinicians. A rigorous negative and benchmark
   result in the style of Luo 2024; contributions shown to cut unsafe recommendations.
 
@@ -120,7 +120,7 @@ flowchart LR
   Feasibility of infection markers and dosing data to be checked first; adds 2–3 days.
 - Decision Transformer / MeDT baseline (optional in the blueprint).
 - Sensitivity analyses: Δt = 1/2/4 h, α₀, λ, bin edges, reward weights.
-- ACL-QL as a baseline (complex; may be requested by TNNLS reviewers).
+- ACL-QL as a baseline (complex; may be requested by reviewers).
 
 ## 6. Folder restructure
 

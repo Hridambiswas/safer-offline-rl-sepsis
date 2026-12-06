@@ -1,6 +1,6 @@
 # G1 — Certified deferral: a high-confidence non-inferiority guarantee
 
-Goal G1 of the [TNNLS roadmap](../TNNLS_ROADMAP.md): turn Contribution D into a theorem with a
+Goal G1 of the [roadmap](../paper/roadmap.md): turn Contribution D into a theorem with a
 complete proof. Implementation: [`src/rlsepsis/eval/certify.py`](../../src/rlsepsis/eval/certify.py);
 validity test: [`tests/test_certificate_validity.py`](../../tests/test_certificate_validity.py).
 

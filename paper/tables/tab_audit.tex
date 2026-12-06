@@ -1,0 +1,25 @@
+\begin{table*}[t]
+\centering
+\caption{Guideline-anchored counterfactual audits~\cite{ren2026unmasking} on 3,000 perturbed MIMIC-IV test
+states per scenario: pass rate (no guideline-contradicting change) / response rate (the guideline-appropriate
+change). P1: worsening shock; P2: rising lactate; P3: fluid overload; P4: haemodynamic recovery. Policies of
+run 3.}
+\label{tab:audit}
+\footnotesize
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Policy & P1 & P2 & P3 & P4 \\
+\midrule
+Clinician model & 0.94 / 0.23 & 0.94 / 0.15 & 0.59 / 0.02 & 0.99 / 0.13 \\
+Dueling DDQN~\cite{raghu2017deep} & 0.85 / 0.29 & 0.83 / 0.20 & 0.87 / 0.27 & 0.92 / 0.23 \\
+AI Clinician~\cite{komorowski2018artificial} & 0.82 / 0.26 & 0.90 / 0.12 & 0.83 / 0.20 & 0.88 / 0.27 \\
+CQL $\alpha = 0.1$~\cite{kaushik2022conservative} & 0.87 / 0.39 & 0.86 / 0.25 & 0.84 / 0.30 & 0.96 / 0.24 \\
+Factored CQL~\cite{tang2022leveraging} & 0.84 / 0.38 & 0.82 / 0.28 & 0.86 / 0.29 & 0.97 / 0.27 \\
+Discrete BCQ~\cite{fujimoto2019benchmarking} & 0.93 / 0.22 & 0.93 / 0.19 & 0.56 / 0.05 & 0.98 / 0.11 \\
+Discrete IQL~\cite{kostrikov2022offline} & 0.98 / 0.15 & 0.96 / 0.13 & 0.62 / 0.00 & 1.00 / 0.07 \\
+SPIBB-DQN~\cite{laroche2019safe} & 0.83 / 0.23 & 0.84 / 0.17 & 0.68 / 0.17 & 0.98 / 0.15 \\
++ dead-end filter & 0.88 / 0.26 & 0.86 / 0.16 & 0.80 / 0.20 & 0.97 / 0.16 \\
+D (original anchoring) & 0.94 / 0.24 & 0.94 / 0.15 & 0.59 / 0.02 & 0.99 / 0.13 \\
+\bottomrule
+\end{tabular}
+\end{table*}

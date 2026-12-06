@@ -1,0 +1,27 @@
+\begin{table*}[t]
+\centering
+\caption{Concordance analysis in the style of~\cite{kalimouttou2025optimal}: adjusted odds ratio of death when the
+clinician's dose equals the policy's (exact $5\times5$ bin; median over seeds of the estimate and its 95\,\% CI),
+E-value~\cite{vanderweele2017sensitivity}, and the median odds ratio of 20 placebo analyses with recommendations
+shuffled across patients. Policies of run 3 (D anchored to the original clinician model).}
+\label{tab:concordance}
+\footnotesize
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+ & \multicolumn{3}{c}{MIMIC-IV test} & \multicolumn{3}{c}{eICU, 57 hospitals} \\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+Policy & OR [95\,\% CI] & E-value & Placebo OR & OR [95\,\% CI] & E-value & Placebo OR \\
+\midrule
+Behaviour cloning & 1.12 [1.04, 1.20] & 1.30 & 1.14 & 1.08 [1.00, 1.16] & 1.24 & 1.07 \\
+Dueling DDQN~\cite{raghu2017deep} & 0.71 [0.64, 0.79] & 1.66 & 0.94 & 0.83 [0.75, 0.92] & 1.42 & 0.95 \\
+AI Clinician~\cite{komorowski2018artificial} & 0.94 [0.84, 1.06] & 1.21 & 1.01 & 0.93 [0.84, 1.03] & 1.23 & 0.95 \\
+CQL $\alpha = 0.1$~\cite{kaushik2022conservative} & 0.78 [0.71, 0.85] & 1.52 & 0.98 & 0.86 [0.78, 0.94] & 1.38 & 0.93 \\
+Factored CQL~\cite{tang2022leveraging} & 0.83 [0.76, 0.91] & 1.42 & 0.98 & 0.93 [0.84, 1.02] & 1.24 & 0.95 \\
+Discrete BCQ~\cite{fujimoto2019benchmarking} & 1.16 [1.07, 1.26] & 1.37 & 1.11 & 1.06 [0.98, 1.15] & 1.21 & 1.05 \\
+Discrete IQL~\cite{kostrikov2022offline} & 1.12 [1.02, 1.21] & 1.30 & 1.10 & 1.09 [0.99, 1.18] & 1.25 & 1.04 \\
+SPIBB-DQN~\cite{laroche2019safe} & 1.23 [1.13, 1.33] & 1.46 & 1.02 & 1.09 [1.02, 1.17] & 1.26 & 0.99 \\
++ dead-end filter & 0.81 [0.74, 0.89] & 1.46 & 0.93 & 0.92 [0.84, 1.01] & 1.26 & 0.92 \\
+D (original anchoring) & 1.11 [1.03, 1.20] & 1.29 & 1.12 & 1.08 [1.00, 1.15] & 1.23 & 1.06 \\
+\bottomrule
+\end{tabular}
+\end{table*}

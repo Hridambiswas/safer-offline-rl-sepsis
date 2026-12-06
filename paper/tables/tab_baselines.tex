@@ -1,0 +1,23 @@
+\begin{table*}[t]
+\centering
+\caption{Methods compared. All are trained on the same cohort, features, actions and splits.}
+\label{tab:baselines}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Method & State & Algorithm & Key settings \\
+\midrule
+Random, always max dose, most frequent dose & -- & fixed rules & sanity floor~\cite{luo2024reinforcement} \\
+Clinicians & -- & calibrated clinician model $\pihat$ & reference \\
+Behaviour cloning & $z$ & $\arg\max\pihat$ & -- \\
+Dueling DDQN~\cite{raghu2017deep} & 47 features & dueling residual MLP, double DQN & original reward \\
+AI Clinician~\cite{komorowski2018artificial} & 47 features & 750 k-means states, policy iteration & rare actions disallowed \\
+CQL~\cite{kaushik2022conservative} & 47 features & 25-output residual MLP + CQL & $\alpha = 0.1$ \\
+Factored CQL~\cite{tang2022leveraging} & 47 features & factored head without interaction + CQL & $\alpha = 0.1$ \\
+Discrete BCQ~\cite{fujimoto2019benchmarking} & $z$ & Q-network + generative model & threshold 0.3 \\
+Discrete IQL~\cite{kostrikov2022offline} & $z$ & expectile regression, advantage-weighted extraction & expectile 0.7, temperature 3 \\
+SPIBB-DQN~\cite{laroche2019safe} & $z$ & bootstrapping to $\pihat$ where $\hat n(s,a) < n_\wedge$ & $n_\wedge$: 25\,\% quantile \\
+Ablation ladder & $z$ & GRU $\to$ ensemble $\to$ +A $\to$ +B $\to$ +C $\to$ dead-end filter & Section~\ref{sec:method} \\
+Certified deferral (D) & $z$ & Eq.~\eqref{eq:deferral} + Algorithm~\ref{alg:cert} & Section~\ref{sec:method-d} \\
+\bottomrule
+\end{tabular}
+\end{table*}
