@@ -1,5 +1,5 @@
 """
-Additional publication figures for the full-length version of the manuscript (paper/manuscript_full), in the
+Additional publication figures (the full set of analyses), in the
 style of make_figures.py (IEEE widths, Times, one y-axis per panel, fixed categorical order, ink-coloured text).
 Every figure is drawn from aggregate result files; nothing is fitted here.
 

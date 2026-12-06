@@ -1,9 +1,9 @@
 """
-Tables of the full-length manuscript (paper/manuscript_full/tables/*.tex), generated from the aggregate result
+Every results table (paper/tables/*.tex), generated from the aggregate result
 files so that no number is typed by hand. Static tables (hyper-parameters, baselines, features, prior work)
 come from the project documentation (docs/architecture, docs/data, docs/literature).
 
-    python paper/manuscript_full/build_tables.py
+    python paper/tables/build_tables.py
 """
 
 import json
@@ -17,7 +17,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 RES = ROOT / "results" / "full"
 EVAL = RES / "evaluation_v5_combined"
-OUT = HERE / "tables"
+OUT = HERE
 
 NAME = {"random": "Random", "max_dose": "Always max dose", "most_frequent": "Most frequent dose",
         "clinicians": "Clinicians", "bc": "Behaviour cloning",

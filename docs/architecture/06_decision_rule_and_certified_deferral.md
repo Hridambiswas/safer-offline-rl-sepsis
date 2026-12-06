@@ -22,5 +22,5 @@ The lower-bound criterion always picked the setting closest to the clinicians (�
 the narrowest CI. The final policy is therefore safe (Δ mortality −0.52 % [−1.53, +0.44] on MIMIC-IV
 test, ESS 1,047) but nearly identical to the clinician model. Run 2 adds the **τ frontier**
 (τ ∈ {0.3, 1, 2, 3, 5, 10, 30}) to show how far from the clinicians the data can certify an
-improvement — goal G4 of the [TNNLS roadmap](../paper/tnnls_roadmap.md). Turning this rule into a
+improvement — goal G4 of the [roadmap](../paper/roadmap.md). Turning this rule into a
 theorem with a non-inferiority guarantee is goal G1.

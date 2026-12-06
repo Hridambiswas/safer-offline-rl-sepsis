@@ -40,8 +40,8 @@ disagreement. The implementation adds a third, **bound-matched** variant that es
 
 ![Fig. 3](../../figures/blueprint/fig3_alpha_shape.png)
 
-**Status.** The proof of Proposition 2 is still a sketch (required for TNNLS — see
-[docs/paper/tnnls_readiness.md](../paper/tnnls_readiness.md)). Implementation:
+**Status.** The proof of Proposition 2 is still a sketch (proved since: see
+[G2](../theory/G2_proofs_B_and_C.md)). Implementation:
 `density_alpha`, `bound_alpha` in [`src/rlsepsis/algos/q_learning.py`](../../src/rlsepsis/algos/q_learning.py);
 coverage $\hat n(s)$ in [`src/rlsepsis/models/coverage.py`](../../src/rlsepsis/models/coverage.py)
 (leave-own-stay-out, see [decision 0003](../decisions/0003-coverage-leave-own-stay-out.md)).

@@ -28,5 +28,5 @@ edges (quartile vs fixed). Configured in `sensitivity:`; not yet run.
 
 ## Sanity check with known ground truth
 The blueprint planned a sepsis simulator where true policy value is computable. **Removed** by the
-project rule "real data only" — see [decision 0001](../decisions/0001-real-data-only.md); TNNLS
-reviewers are likely to ask for it.
+project rule "real data only" — see [decision 0001](../decisions/0001-real-data-only.md); reviewers
+are likely to ask for it.

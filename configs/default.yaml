@@ -1,7 +1,7 @@
 # ============================================================
 # RL Sepsis Treatment — configuration
 # Every value follows the project blueprint
-# (docs/references/Safer_Offline_RL_for_Sepsis_Dosing_Blueprint.pdf);
+# (docs/blueprint/);
 # section numbers refer to that document.
 # ============================================================
 

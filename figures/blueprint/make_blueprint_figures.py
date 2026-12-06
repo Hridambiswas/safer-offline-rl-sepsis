@@ -1,6 +1,6 @@
 """
 Recreate the computed figures of the project blueprint
-(docs/blueprint/Safer_Offline_RL_for_Sepsis_Dosing_Blueprint.pdf) from their formulas.
+(docs/blueprint/) from their formulas.
 No patient data is used: every figure follows directly from the equations.
 
   fig2_map_penalty.png   Fig. 2  why the original reward (Eq. 1) is unsafe

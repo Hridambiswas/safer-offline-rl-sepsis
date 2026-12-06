@@ -21,4 +21,4 @@ this project measured, to show where it stands — not to claim a ranking.
 3. Our concordance analysis follows OVISS; unlike OVISS, the final method shows no specific concordance
    signal (OR 1.11 with a falsification OR of 1.12), because it mostly matches what clinicians do.
 4. The open question — **how much deviation from practice the data can certify** — is exactly goal G4
-   (frontier) and G1 (a non-inferiority theorem) of the [TNNLS roadmap](../paper/tnnls_roadmap.md).
+   (frontier) and G1 (a non-inferiority theorem) of the [roadmap](../paper/roadmap.md).

@@ -1,6 +1,6 @@
 # G3 — Simulator experiment (method validation only)
 
-Goal G3 of the [TNNLS roadmap](../TNNLS_ROADMAP.md). **Nothing in this document is clinical evidence.**
+Goal G3 of the [roadmap](../paper/roadmap.md). **Nothing in this document is clinical evidence.**
 The simulator exists because on real data the value of a new policy can only be estimated; here every
 policy can be run on fresh simulated patients, so its **true** mortality is known and the estimators,
 the certificate (Theorems 1–2) and Contributions B–D can be checked against the truth.
