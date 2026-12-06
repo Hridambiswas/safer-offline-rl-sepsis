@@ -1,0 +1,19 @@
+\begin{table*}[t]
+\centering
+\caption{Published offline-RL studies for sepsis treatment and this work. Numbers are as reported and are not
+comparable across studies (different cohorts, rewards, actions and estimators).}
+\label{tab:prior}
+\footnotesize
+\begin{tabular}{@{}lllll@{}}
+\toprule
+Study & Data & External validation & Off-policy evaluation & Headline as reported \\
+\midrule
+Komorowski et al.~\cite{komorowski2018artificial} & MIMIC-III $\to$ eRI & yes & WIS-type, value lower bound & policy value higher than clinicians' \\
+Wu et al.~\cite{wu2023value} & MIMIC-III & yes & expected return & survival rate 97.81\,\% \\
+Kalimouttou et al.~\cite{kalimouttou2025optimal} & 5 $\to$ 227 hospitals & yes & WIS + IPW regression & concordance OR 0.81 [0.73, 0.91] \\
+P\'erez-Roig et al.~\cite{perezroig2026offline} & MIMIC-IV & no & WIS + FQE (ESS 50.1) & return 50.8 (WIS) vs 38.2 \\
+\textbf{This work} & MIMIC-IV $\to$ eICU & yes & WIS, FQE, WDR, ESS, certificate & no certified improvement; \\
+ & & & & non-inferior within 0.2 pp \\
+\bottomrule
+\end{tabular}
+\end{table*}

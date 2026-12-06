@@ -2,9 +2,9 @@
 
 The planning document for the paper, **"Safer Offline Reinforcement Learning for Sepsis Dosing —
 Project Blueprint: what we are doing, why, and the mathematics behind each part"** (Group 3, Sepsis
-Treatment Optimization, September 2026; target IEEE TNNLS / IEEE J-BHI): [`Safer_Offline_RL_for_Sepsis_Dosing_Blueprint.pdf`](Safer_Offline_RL_for_Sepsis_Dosing_Blueprint.pdf).
+Treatment Optimization, September 2026).
 
-Each section of the PDF is summarised below, with the equations, the plain-language explanation and
+Each section of the blueprint is summarised below, with the equations, the plain-language explanation and
 what the implementation does with it.
 
 | # | Section | File |

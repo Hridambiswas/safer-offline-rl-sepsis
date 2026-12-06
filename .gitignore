@@ -24,6 +24,3 @@ __pycache__/
 .ipynb_checkpoints/
 .export_manifest.txt
 
-# generated Overleaf upload (python paper/make_overleaf_zip.py)
-paper/overleaf_upload.zip
-paper/overleaf_full_upload.zip

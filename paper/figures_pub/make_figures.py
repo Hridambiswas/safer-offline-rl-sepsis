@@ -1,5 +1,5 @@
 """
-Publication figures for the manuscript (IEEE TNNLS format): vector PDF + 300-dpi PNG.
+Publication figures for the manuscript (two-column journal format): vector PDF + 300-dpi PNG.
 
 Style: IEEE column widths (3.5 in single, 7.16 in double), Times 8 pt, one y-axis per panel,
 recessive grid, the validated categorical order of the house palette (blue, orange, aqua, yellow,

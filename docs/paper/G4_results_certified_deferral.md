@@ -221,5 +221,5 @@ policy with the corrected model (V5), changing nothing else; s22 rebuilt D ancho
 Two manuscript versions were prepared for the authors: A (original clinician model for the method
 comparison and frontier) and B (corrected model throughout, D re-anchored; the old-model results and the
 artefact table in the supplement). The authors chose B on 2026-10-08 — one clinician model throughout,
-and the frontier claims of A do not survive a better clinician model. B is now `paper/manuscript/`;
-A remains in the repository history.
+and the frontier claims of A do not survive a better clinician model. B is the submitted
+version.

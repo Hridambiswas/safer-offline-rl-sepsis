@@ -1,0 +1,19 @@
+\begin{table}[t]
+\centering
+\caption{Why the shaped reward (A): the intermediate penalties of the original reward on the MIMIC-IV
+training split (21,258 stays)}
+\label{tab:reward}
+\begin{tabular}{@{}lr@{}}
+\toprule
+Quantity & Value \\
+\midrule
+Stays whose intermediate terms outweigh the outcome & 0.65\,\% \\
+Survivors with a negative original return & 0.10\,\% \\
+Median $|$sum of intermediate terms$|$ & 3.08 \\
+Mean intermediate reward when starting a vasopressor & -1.88 \\
+Mean intermediate reward otherwise (no vasopressor before) & -0.27 \\
+corr(original return, survival) & 0.980 \\
+corr(shaped return, survival) & 0.992 \\
+\bottomrule
+\end{tabular}
+\end{table}

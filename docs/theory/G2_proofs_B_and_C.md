@@ -1,6 +1,6 @@
 # G2 — Complete proofs for Contributions B and C
 
-Goal G2 of the [TNNLS roadmap](../TNNLS_ROADMAP.md). The blueprint stated Proposition 2 (B) as a
+Goal G2 of the [roadmap](../paper/roadmap.md). The blueprint stated Proposition 2 (B) as a
 sketch and left the lower bound of C "to be written out". Both are proved here in the tabular
 policy-evaluation setting of Kumar et al. (2020, Sect. 3.1), the same setting as their Theorems 3.1–3.2;
 deep networks approximate these results. The algebra is checked numerically on random MDPs in

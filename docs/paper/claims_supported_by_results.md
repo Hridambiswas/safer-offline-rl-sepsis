@@ -20,7 +20,7 @@
 - **Theorems 1–2 (proved):** certified deferral deploys a policy worse than the clinicians' with
   probability ≤ δ, for any selection rule, also when the clinician model has per-decision error ≤ η;
   deferral increases the tolerated error (Corollary 3). Validity checked in a 3-step MDP (0 % wrong
-  certifications) and in the simulator (0 of 27 certificates deployed a truly worse policy).
+  certifications) and in the simulator (0 of 27 certificates deployed a truly worse policy; 0 of 58 under the final rule).
 - **Pre-registered (attempt 2):** no improvement can be certified from 1,519 certification stays (0 of 5
   seeds; bounds +0.37 to +1.04 pp); the deployed policy is the clinicians', non-inferior on MIMIC-IV test
   (+0.02 [−0.31, +0.37] pp) and eICU (+0.13 [−0.19, +0.44] pp).

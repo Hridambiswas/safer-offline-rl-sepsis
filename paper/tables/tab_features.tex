@@ -1,0 +1,17 @@
+\begin{table*}[t]
+\centering
+\caption{The 47 state features (4 static, 9 vital signs, 27 laboratory values, 7 context variables).
+$\dagger$: $\log(1+x)$ before standardisation.}
+\label{tab:features}
+\footnotesize
+\begin{tabular}{@{}lp{0.38\textwidth}p{0.42\textwidth}@{}}
+\toprule
+Group & Features & Definition \\
+\midrule
+Static & age, sex, weight, Charlson index & first charted; Charlson from ICD codes \\
+Vital signs & heart rate, SBP, DBP, MAP, respiratory rate, temperature, SpO$_2$, GCS, shock index & window mean (GCS: last value); shock index = HR/SBP \\
+Laboratory & potassium, sodium, chloride, glucose$^\dagger$, BUN$^\dagger$, creatinine$^\dagger$, magnesium, calcium, ionised calcium, HCO$_3$, AST$^\dagger$, ALT$^\dagger$, bilirubin$^\dagger$, albumin, haemoglobin, WBC$^\dagger$, platelets$^\dagger$, PTT$^\dagger$, PT$^\dagger$, INR$^\dagger$, pH, PaO$_2$, PaCO$_2$, base excess, lactate$^\dagger$, FiO$_2$, PaO$_2$/FiO$_2$$^\dagger$ & window mean; implausible values removed \\
+Context & mechanical ventilation, urine output (window$^\dagger$, cumulative$^\dagger$), cumulative IV fluid before the window$^\dagger$, cumulative fluid balance, SOFA, SIRS & the current window's fluid is the action, never a feature \\
+\bottomrule
+\end{tabular}
+\end{table*}
